@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0b120e">
+    <title>Team Dashboard | Creative Agency CRM</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="team-dashboard.js" defer></script>
+
+</head>
+
+<body class="crm-body">
+    <div class="crm-layout">
+
+        <aside class="sidebar">
+            <div class="brand">
+                <div>
+                    <h2>CREATIVE<span>FLOW</span></h2>
+                    <p>AGENCY WORKSPACE</p>
+                </div>
+            </div>
+
+            <div class="sidebar-label">WORKSPACE</div>
+
+            <nav class="sidebar-nav" aria-label="Main navigation">
+
+                <a href="/team-dashboard.html" class="nav-item active">
+                    <span class="nav-icon">◫</span>
+                    <span>Dashboard</span>
+                </a>
+
+                <a href="/projects.html" class="nav-item">
+                    <span class="nav-icon">▦</span>
+                    <span>My Projects</span>
+                </a>
+
+                <a href="/tasks.html" class="nav-item">
+                    <span class="nav-icon">✓</span>
+                    <span>My Tasks</span>
+                </a>
+
+            </nav>
+
+            <div class="sidebar-bottom">
+                <div class="online-dot"></div>
+                <div>
+                    <p>Workspace status</p>
+                    <span>CRM connected</span>
+                </div>
+            </div>
+        </aside>
+
+        <main class="main-panel">
+
+            <header class="topbar">
+                <span>Manager Dashboard</span>
+
+                <div class="topbar-actions">
+                    <button onclick="window.location.href='notifications.html';" id="notification-bell"
+                        class="notification-bell" type="button" aria-label="Notifications" title="Notifications">
+                        ♧
+                        <span id="notification-badge" class="notification-badge" hidden>
+                            0
+                        </span>
+                    </button>
+
+                    <button id="logout-btn" type="button">Logout</button>
+                </div>
+            </header>
+
+            <div class="page-content">
+
+                <section class="welcome-section">
+                    <div>
+                        <p class="eyebrow">YOUR WORKSPACE</p>
+                        <h1 id="welcome-message">My Dashboard</h1>
+                        <p class="welcome-description">
+                            Track your assigned projects, tasks, and upcoming deadlines.
+                        </p>
+                    </div>
+
+                    <div class="role-chip">
+                        <span class="role-chip-dot"></span>
+                        <span id="user-role">Loading role...</span>
+                    </div>
+                </section>
+
+                <section class="section-heading">
+                    <div>
+                        <h2>My work overview</h2>
+                        <p>A quick summary of your current assignments.</p>
+                    </div>
+
+                    <span class="data-label">
+                        <span class="online-dot"></span> Live data
+                    </span>
+                </section>
+
+                <section class="stats-grid">
+
+                    <article class="stat-card">
+                        <div class="stat-top">
+                            <span class="stat-icon icon-projects">▦</span>
+                            <span class="stat-category">ASSIGNMENTS</span>
+                        </div>
+                        <p class="stat-label">My Projects</p>
+                        <p id="team-project-count" class="stat-value">—</p>
+                        <p class="stat-footnote">Projects assigned to you</p>
+                    </article>
+
+                    <article class="stat-card">
+                        <div class="stat-top">
+                            <span class="stat-icon icon-tasks">✓</span>
+                            <span class="stat-category">WORKLOAD</span>
+                        </div>
+                        <p class="stat-label">My Tasks</p>
+                        <p id="team-task-count" class="stat-value">—</p>
+                        <p class="stat-footnote">All your assigned tasks</p>
+                    </article>
+
+                    <article class="stat-card">
+                        <div class="stat-top">
+                            <span class="stat-icon icon-active">↗</span>
+                            <span class="stat-category">IN PROGRESS</span>
+                        </div>
+                        <p class="stat-label">Pending Tasks</p>
+                        <p id="team-pending-count" class="stat-value">—</p>
+                        <p class="stat-footnote">Tasks not yet completed</p>
+                    </article>
+
+                    <article class="stat-card">
+                        <div class="stat-top">
+                            <span class="stat-icon icon-completed">✓</span>
+                            <span class="stat-category">COMPLETION</span>
+                        </div>
+                        <p class="stat-label">Completed Tasks</p>
+                        <p id="team-completed-count" class="stat-value">—</p>
+                        <p class="stat-footnote">Tasks marked as completed</p>
+                    </article>
+
+                    <article class="stat-card">
+                        <div class="stat-top">
+                            <span class="stat-icon icon-approvals">◇</span>
+                            <span class="stat-category">REVIEW</span>
+                        </div>
+                        <p class="stat-label">Pending Approvals</p>
+                        <p id="team-approval-count" class="stat-value">—</p>
+                        <p class="stat-footnote">Awaiting a decision</p>
+                    </article>
+
+                    <article class="stat-card">
+                        <div class="stat-top">
+                            <span class="stat-icon icon-revisions">⟳</span>
+                            <span class="stat-category">REFINEMENT</span>
+                        </div>
+                        <p class="stat-label">Pending Revisions</p>
+                        <p id="team-revision-count" class="stat-value">—</p>
+                        <p class="stat-footnote">Pending or in progress</p>
+                    </article>
+
+                    <article class="stat-card">
+                        <div class="stat-top">
+                            <span class="stat-icon icon-tasks">♧</span>
+                            <span class="stat-category">UPDATES</span>
+                        </div>
+                        <p class="stat-label">Unread Notifications</p>
+                        <p id="team-unread-count" class="stat-value">—</p>
+                        <p class="stat-footnote">Updates you haven't read</p>
+                    </article>
+
+                </section>
+
+                <section class="dashboard-lists">
+
+                    <article class="list-card">
+                        <div class="list-header">
+                            <div>
+                                <h2>My Recent Projects</h2>
+                                <p>Projects assigned to you</p>
+                            </div>
+
+                            <a href="/projects.html" class="nav-item">
+                                View all
+                            </a>
+                        </div>
+
+                        <div id="recent-projects">
+                            <p class="empty-state">Loading projects...</p>
+                        </div>
+                    </article>
+
+                    <article class="list-card">
+                        <div class="list-header">
+                            <div>
+                                <h2>Upcoming Tasks</h2>
+                                <p>Tasks that need your attention</p>
+                            </div>
+
+                            <a href="/tasks.html" class="nav-item">
+                                View all
+                            </a>
+                        </div>
+
+                        <div id="upcoming-tasks">
+                            <p class="empty-state">Loading tasks...</p>
+                        </div>
+                    </article>
+
+                </section>
+
+                <p id="dashboard-message" class="dashboard-message" role="status"></p>
+
+                <footer class="page-footer">
+                    <span>CREATIVEFLOW CRM</span>
+                    <span>Agency operations, organised.</span>
+                </footer>
+
+            </div>
+        </main>
+    </div>
+
+    <script src="/notification-badge.js"></script>
+</body>
+
+</html>

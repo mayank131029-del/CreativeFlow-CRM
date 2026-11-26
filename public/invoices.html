@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>All Invoices | CreativeFlow CRM</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+
+<body>
+    <div class="app-layout">
+        <aside class="sidebar">
+            <h2>CreativeFlow</h2>
+            <div class="sidebar-label">WORKSPACE</div>
+            <nav class="sidebar-nav role-loading" aria-label="Main navigation">
+                <a id="sidebar-dashboard" href="/dashboard.html" class="nav-item">Dashboard</a>
+                <a id="sidebar-clients" href="/clients.html" class="nav-item">Clients</a>
+                <a id="sidebar-projects" href="/projects.html" class="nav-item">Projects</a>
+                <a id="sidebar-tasks" href="/tasks.html" class="nav-item">Tasks</a>
+                <div id="sidebar-business-label" class="sidebar-label secondary-label">BUSINESS</div>
+                <a id="sidebar-invoices" href="/invoices-list.html" class="nav-item active">Invoices &amp; Payments</a>
+                <a id="sidebar-team" href="/clients.html" class="nav-item">Team &amp; Users</a>
+            </nav>
+        </aside>
+
+
+        <main class="invoices-page">
+
+            <div class="invoices-page-header">
+                <div>
+                    <h1>Invoices</h1>
+                    <p>Track billing, payments, and outstanding balances.</p>
+                </div>
+
+                <button type="button" id="open-invoice-modal">
+                    <span aria-hidden="true">+</span>
+                    Create Invoice
+                </button>
+                <div id="invoice-modal" class="invoice-modal" hidden>
+                    <div class="invoice-modal-backdrop" id="invoice-modal-backdrop"></div>
+
+                    <section class="invoice-modal-content" role="dialog" aria-modal="true"
+                        aria-labelledby="invoice-modal-title">
+
+                        <div class="invoice-modal-header">
+                            <div>
+                                <h2 id="invoice-modal-title">Create Invoice</h2>
+                                <p>Create a new invoice for a client and project.</p>
+                            </div>
+
+                            <button type="button" id="close-invoice-modal" class="invoice-modal-close"
+                                aria-label="Close dialog">
+                                &times;
+                            </button>
+                        </div>
+
+                        <form id="invoice-form" class="invoice-form">
+
+                            <div class="form-group">
+                                <label for="invoice-number">Invoice Number</label>
+                                <input type="text" id="invoice-number" placeholder="Generated automatically" readonly>
+                                <small>The invoice number is assigned when you save.</small>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="invoice-client">Client *</label>
+                                <select id="invoice-client" required>
+                                    <option value="">Loading clients...</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="invoice-project">Project *</label>
+                                <select id="invoice-project" required disabled>
+                                    <option value="">Select a client first</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="invoice-amount">Invoice Amount (₹) *</label>
+                                <input type="number" id="invoice-amount" min="0.01" step="0.01"
+                                    placeholder="Enter amount" required>
+                            </div>
+
+                            <!-- Agency GSTIN -->
+                            <div class="form-group">
+                                <label for="agency-gstin">Agency GSTIN (Optional)</label>
+                                <input type="text" id="agency-gstin" name="agencyGstin" placeholder="Enter agency GSTIN"
+                                    maxlength="15" autocomplete="off">
+                                <small id="agency-gstin-message"></small>
+                            </div>
+
+                            <!-- Client GSTIN: hidden until agency GSTIN is valid -->
+                            <div class="form-group" id="client-gstin-group" hidden>
+                                <label for="client-gstin">Client GSTIN (Optional)</label>
+                                <input type="text" id="client-gstin" name="clientGstin" placeholder="Enter client GSTIN"
+                                    maxlength="15" autocomplete="off">
+                                <small id="client-gstin-message"></small>
+                            </div>
+
+
+                            <div class="form-group">
+                                <label for="invoice-due-date">Due Date *</label>
+                                <input type="date" id="invoice-due-date" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="invoice-notes">Notes</label>
+                                <textarea id="invoice-notes" rows="3"
+                                    placeholder="Payment instructions or additional notes"></textarea>
+                            </div>
+
+                            <p id="invoice-form-message" class="form-message" role="status" style="display:none"></p>
+
+                            <div class="invoice-modal-actions">
+                                <button type="button" id="cancel-invoice-modal" class="btn-secondary">
+                                    Cancel
+                                </button>
+
+                                <button type="submit" id="invoice-form-submit" class="btn-primary">
+                                    Create Invoice
+                                </button>
+                            </div>
+                        </form>
+                    </section>
+                </div>
+            </div>
+
+            <div class="invoice-summary-grid">
+                <div class="invoice-summary-card">
+                    <div class="invoice-summary-label">Total Invoices</div>
+                    <p class="invoice-summary-value" id="summary-total">—</p>
+                    <div class="summary-description">All recorded invoices</div>
+                </div>
+
+                <div class="invoice-summary-card">
+                    <div class="invoice-summary-label">Paid Invoices</div>
+                    <p class="invoice-summary-value" id="summary-paid">—</p>
+                    <div class="summary-description">Successfully paid</div>
+                </div>
+
+                <div class="invoice-summary-card">
+                    <div class="invoice-summary-label">Outstanding</div>
+                    <p class="invoice-summary-value" id="summary-outstanding">—</p>
+                    <div class="summary-description">Unpaid invoice amount</div>
+                </div>
+            </div>
+
+            <section class="invoice-table-card">
+                <div class="invoice-table-header">
+                    <div>
+                        <h2>All Invoices</h2>
+                        <p>View your invoices and their current status.</p>
+                    </div>
+                    <p id="invoice-count">0 invoices</p>
+                </div>
+
+                <div class="invoice-table-wrapper">
+                    <table id="invoice-table">
+                        <thead>
+                            <tr>
+                                <th>Invoice No.</th>
+                                <th>Client</th>
+                                <th>Project</th>
+                                <th>Amount</th>
+                                <th>Due Date</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="invoice-table-body"></tbody>
+                    </table>
+                </div>
+
+                <p id="invoice-message">Loading invoices...</p>
+            </section>
+
+        </main>
+
+        </main>
+    </div>
+
+    <script src="/invoices.js"></script>
+</body>
+
+</html>

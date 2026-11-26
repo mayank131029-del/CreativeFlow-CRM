@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tasks | CreativeFlow CRM</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+
+<body>
+    <div class="app-layout">
+
+        <aside class="sidebar">
+            <h2>CreativeFlow</h2>
+
+            <div class="sidebar-label">WORKSPACE</div>
+
+           <nav class="sidebar-nav role-loading" aria-label="Main navigation">
+                <a id="sidebar-dashboard" href="/dashboard.html" class="nav-item">
+                    <span class="nav-icon">◫</span>
+                    <span>Dashboard</span>
+                </a>
+
+                <a id="sidebar-clients" href="/clients.html" class="nav-item">
+                    <span class="nav-icon">▤</span>
+                    <span>Clients</span>
+                </a>
+
+                <a id="sidebar-projects" href="/projects.html" class="nav-item">
+                    <span class="nav-icon">▦</span>
+                    <span>Projects</span>
+                </a>
+                <a id="sidebar-tasks" href="/tasks.html" class="nav-item active">
+                    <span class="nav-icon">▦</span>
+                    <span>Tasks</span>
+                </a>
+
+                <div id="sidebar-business-label" class="sidebar-label secondary-label">
+                    BUSINESS
+                </div>
+
+
+
+                <a id="sidebar-invoices" href="/dashboard.html" class="nav-item">
+                    <span class="nav-icon">₹</span>
+                    <span>Invoices & Payments</span>
+                </a>
+
+                <a id="sidebar-team" href="/clients.html" class="nav-item">
+                    <span class="nav-icon">♧</span>
+                    <span>Team & Users</span>
+                </a>
+
+            </nav>
+        </aside>
+
+        <main class="main-content">
+
+            <header class="topbar">
+                <span>Tasks</span>
+
+                <div class="topbar-actions">
+                    <button onclick="window.location.href='notifications.html';" id="notification-bell" class="notification-bell" type="button" aria-label="Notifications"
+                        title="Notifications">
+                        ♧
+                        <span id="notification-badge" class="notification-badge" hidden>
+                            0
+                        </span>
+                    </button>
+
+                    <button id="logout-btn" type="button">Logout</button>
+                </div>
+            </header>
+
+            <section class="page-heading">
+                <h1>Tasks</h1>
+                <p>Manage assignments, priorities, and deadlines.</p>
+            </section>
+
+            <button id="add-task-btn" type="button">
+                + New Task
+            </button>
+
+            <section class="clients-toolbar">
+                <input type="search" id="task-search" placeholder="Search tasks...">
+
+                <button id="search-btn" type="button">Search</button>
+                <div class="task-filters">
+
+                    <select id="filter-task-status">
+                        <option value="">All Statuses</option>
+                        <option value="todo">To Do</option>
+                        <option value="in_progress">In Progress</option>
+                        <option value="review">In Review</option>
+                        <option value="completed">Completed</option>
+                    </select>
+
+                    <select id="filter-task-priority">
+                        <option value="">All Priorities</option>
+                        <option value="low">Low</option>
+                        <option value="medium">Medium</option>
+                        <option value="high">High</option>
+                        <option value="urgent">Urgent</option>
+                    </select>
+                </div>
+            </section>
+
+            <div id="task-form-container" class="form-card" hidden>
+                <h3 id="task-form-title">Create New Task</h3>
+
+                <form id="task-form">
+
+                    <label for="task-title">Task Title</label>
+                    <input id="task-title" type="text" required>
+
+                    <label for="task-project">Select Project</label>
+                    <select id="task-project" required>
+                        <option value="">Loading projects...</option>
+                    </select>
+
+                    <label for="task-assignee">Assign To</label>
+                    <select id="task-assignee" required>
+                        <option value="">Select a team member</option>
+                    </select>
+
+                    <label for="task-description">Description</label>
+                    <textarea id="task-description"></textarea>
+
+                    <label for="task-priority">Priority</label>
+                    <select id="task-priority" required>
+                        <option value="low">Low</option>
+                        <option value="medium" selected>Medium</option>
+                        <option value="high">High</option>
+                        <option value="urgent">Urgent</option>
+                    </select>
+
+                    <label for="task-status">Status</label>
+                    <select id="task-status" required>
+                        <option value="todo">To Do</option>
+                        <option value="in_progress">In Progress</option>
+                        <option value="review">Review</option>
+                        <option value="completed">Completed</option>
+                        <option value="on_hold">On Hold</option>
+                    </select>
+
+                    <label for="task-deadline">Deadline</label>
+                    <input id="task-deadline" type="date">
+
+
+                    <button type="submit">Save Task</button>
+                    <button id="cancel-task-btn" type="button">
+                        Cancel
+                    </button>
+
+
+                </form>
+            </div>
+
+            <p id="tasks-message" role="status"></p>
+
+            <section class="clients-panel">
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Task</th>
+                                <th>Project</th>
+                                <th>Assigned To</th>
+                                <th>Priority</th>
+                                <th>Status</th>
+                                <th>Deadline</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="tasks-table-body"></tbody>
+                    </table>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <script src="/tasks.js"></script>
+</body>
+
+</html>
+```

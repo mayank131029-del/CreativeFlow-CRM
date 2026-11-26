@@ -1,0 +1,194 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agency Setup | CreativeFlow CRM</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+
+<body>
+    <div class="app-layout">
+
+        <aside class="sidebar">
+            <h2>CreativeFlow</h2>
+
+            <!-- Keep this sidebar consistent with your other CRM pages -->
+            <nav>
+                <a href="/dashboard.html">Dashboard</a>
+                <a href="/clients.html">Clients</a>
+                <a href="/projects.html">Projects</a>
+                <a href="/tasks.html">Tasks</a>
+                <a href="/invoices-list.html">Invoices</a>
+                <a href="/agency-settings.html" class="active">Agency Setup</a>
+            </nav>
+
+            <button type="button" id="logout-btn">Logout</button>
+        </aside>
+
+        <main class="main-content">
+            <header class="page-header">
+                <div>
+                    <h1>Agency Setup</h1>
+                    <p>Manage your agency profile, branding, and billing details.</p>
+                </div>
+            </header>
+
+            <section class="agency-card">
+
+                <!-- Saved profile view: hidden until setup is complete -->
+                <div id="agency-profile-view" hidden>
+
+                    <div class="agency-profile-header">
+                        <div class="agency-logo-preview" id="saved-logo-preview">CF</div>
+
+                        <div>
+                            <h2 id="saved-agency-name">Agency Name</h2>
+                            <p id="agency-profile-subtitle">Agency profile and billing details</p>
+                            <span class="agency-saved-badge">Profile Saved</span>
+                        </div>
+
+                        <button type="button" id="edit-agency-btn">
+                            Edit Details
+                        </button>
+                    </div>
+
+                    <hr>
+
+                    <h3>Contact Information</h3>
+
+                    <div class="agency-profile-grid">
+                        <div>
+                            <span>Phone Number</span>
+                            <p id="saved-agency-phone">—</p>
+                        </div>
+
+                        <div>
+                            <span>Email Address</span>
+                            <p id="saved-agency-email">—</p>
+                        </div>
+
+                        <div>
+                            <span>Website</span>
+                            <p id="saved-agency-website">—</p>
+                        </div>
+
+                        <div>
+                            <span>GSTIN</span>
+                            <p id="saved-agency-gstin">Not provided</p>
+                        </div>
+
+                        <div class="agency-profile-address">
+                            <span>Business / Billing Address</span>
+                            <p id="saved-agency-address">—</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Editable form: visible before setup and when editing -->
+                <div id="agency-form-view">
+                    <!-- Move your COMPLETE existing form here, unchanged -->
+                    <form id="agency-form" enctype="multipart/form-data">
+
+                       <div class="agency-logo-section">
+                        <div class="agency-logo-preview" id="logo-preview">
+                            CF
+                        </div>
+
+                        <div>
+                            <h3>Company Logo</h3>
+                            <p>PNG, JPG, or WebP. Maximum size: 2 MB.</p>
+
+                            <input
+                                type="file"
+                                id="agency-logo"
+                                name="logo"
+                                accept="image/png,image/jpeg,image/webp"
+                            >
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <h2>Agency Information</h2>
+
+                    <div class="agency-form-grid">
+                        <div class="form-group">
+                            <label for="agency-name">Agency Name *</label>
+                            <input id="agency-name" name="name" required maxlength="150">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="agency-phone">Phone Number *</label>
+                            <input id="agency-phone" name="phone" type="tel" required maxlength="30">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="agency-email">Email Address *</label>
+                            <input id="agency-email" name="email" type="email" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="agency-website">Website</label>
+                            <input
+                                id="agency-website"
+                                name="website"
+                                type="url"
+                                placeholder="https://example.com"
+                            >
+                        </div>
+
+                        <div class="form-group full-width">
+                            <label for="agency-address">Business / Billing Address *</label>
+                            <textarea
+                                id="agency-address"
+                                name="businessAddress"
+                                rows="4"
+                                required
+                                maxlength="1000"
+                            ></textarea>
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <h2>GST Details</h2>
+                    <p>Leave this field empty if your agency does not have a GSTIN.</p>
+
+                    <div class="form-group">
+                        <label for="agency-gstin">GSTIN (Optional)</label>
+                        <input
+                            id="agency-gstin"
+                            name="gstin"
+                            maxlength="15"
+                            minlength="15"
+                            placeholder="15-character GSTIN"
+                        >
+                    </div>
+
+                    <div id="agency-message" role="status" aria-live="polite"></div>
+
+                    <div class="agency-form-actions">
+                        <button type="submit" id="save-agency-btn">
+                            Save Changes
+                        </button>
+                    </div>
+
+                    </form>
+                </div>
+
+            </section>
+
+
+
+            
+        </main>
+    </div>
+
+    <script src="/agency-settings.js"></script>
+</body>
+
+</html>
+

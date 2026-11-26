@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notifications | CreativeFlow CRM</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+
+<body>
+    <div class="app-layout">
+
+        <aside class="sidebar">
+            <h2>CreativeFlow</h2>
+
+            <div class="sidebar-label">WORKSPACE</div>
+
+            <nav class="sidebar-nav" aria-label="Main navigation">
+                <a href="/dashboard.html" class="nav-item">
+                    <span class="nav-icon">◫</span>
+                    <span>Dashboard</span>
+                </a>
+
+                <a href="/clients.html" class="nav-item">
+                    <span class="nav-icon">▤</span>
+                    <span>Clients</span>
+                </a>
+
+                <a href="/projects.html" class="nav-item">
+                    <span class="nav-icon">▦</span>
+                    <span>Projects</span>
+                </a>
+
+                <a href="/tasks.html" class="nav-item">
+                    <span class="nav-icon">✓</span>
+                    <span>Tasks</span>
+                </a>
+
+
+                <div class="sidebar-label secondary-label">BUSINESS</div>
+
+                <a href="/dashboard.html" class="nav-item">
+                    <span class="nav-icon">₹</span>
+                    <span>Invoices & Payments</span>
+                </a>
+
+                <a href="/clients.html" class="nav-item">
+                    <span class="nav-icon">♙</span>
+                    <span>Team & Users</span>
+                </a>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+
+
+            <header class="topbar">
+                <span>Tasks</span>
+
+                <div class="topbar-actions">
+                    <button id="notification-bell" class="notification-bell" type="button" aria-label="Notifications"
+                        title="Notifications">
+                        ♧
+                        <span id="notification-badge" class="notification-badge" hidden>
+                            0
+                        </span>
+                    </button>
+
+                    <button id="logout-btn" type="button">Logout</button>
+                </div>
+            </header>
+
+
+            <section class="page-heading">
+                <h1>Notifications</h1>
+                <p>Stay updated on your projects, tasks, and team activity.</p>
+            </section>
+
+            <section class="clients-toolbar notification-toolbar">
+
+                <div class="notification-summary">
+                    <span id="unread-count">Unread: 0</span>
+                </div>
+
+                <div class="notification-filters">
+                    <select id="notification-filter" aria-label="Filter notifications">
+                        <option value="all">All Notifications</option>
+                        <option value="unread">Unread Only</option>
+                        <option value="read">Read Only</option>
+                    </select>
+
+                    <button id="mark-all-read-btn" type="button">
+                        Mark All as Read
+                    </button>
+                </div>
+
+            </section>
+
+            <p id="notifications-message" role="status"></p>
+
+            <section class="clients-panel notifications-panel">
+
+                <div id="notifications-list" class="notifications-list">
+                    <p class="empty-notifications">
+                        Loading notifications...
+                    </p>
+                </div>
+
+            </section>
+
+        </main>
+    </div>
+
+    <script src="/notifications.js"></script>
+    <script src="/notification-badge.js"></script>
+</body>
+
+</html>

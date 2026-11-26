@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Projects | CreativeFlow CRM</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+
+<body>
+    <div class="app-layout">
+
+        <aside class="sidebar">
+            <h2>CreativeFlow</h2>
+
+            <div class="sidebar-label">WORKSPACE</div>
+
+           <nav class="sidebar-nav role-loading" aria-label="Main navigation">
+                <a id="sidebar-dashboard" href="/dashboard.html" class="nav-item">
+                    <span class="nav-icon">◫</span>
+                    <span>Dashboard</span>
+                </a>
+
+                <a id="sidebar-clients" href="/clients.html" class="nav-item">
+                    <span class="nav-icon">▤</span>
+                    <span>Clients</span>
+                </a>
+
+                <a id="sidebar-projects" href="/projects.html" class="nav-item active">
+                    <span class="nav-icon">▦</span>
+                    <span>Projects</span>
+                </a>
+                <a id="sidebar-tasks" href="/tasks.html" class="nav-item">
+                    <span class="nav-icon">▦</span>
+                    <span>Tasks</span>
+                </a>
+
+                <div id="sidebar-business-label" class="sidebar-label secondary-label">
+                    BUSINESS
+                </div>
+
+
+
+                <a id="sidebar-invoices" href="/dashboard.html" class="nav-item">
+                    <span class="nav-icon">₹</span>
+                    <span>Invoices & Payments</span>
+                </a>
+
+                <a id="sidebar-team" href="/clients.html" class="nav-item">
+                    <span class="nav-icon">♧</span>
+                    <span>Team & Users</span>
+                </a>
+
+            </nav>
+        </aside>
+
+        <main class="main-content">
+
+            <header class="topbar">
+                <span id="page-topbar-title">Projects</span>
+
+                <div class="topbar-actions">
+                    <button onclick="window.location.href='notifications.html';" id="notification-bell"
+                        class="notification-bell" type="button" aria-label="Notifications" title="Notifications">
+                        ♧
+                        <span id="notification-badge" class="notification-badge" hidden>
+                            0
+                        </span>
+                    </button>
+
+                    <button id="logout-btn" type="button">Logout</button>
+                </div>
+            </header>
+
+
+            <section class="page-heading">
+                <h1 id="page-title">Projects</h1>
+                <p id="page-description">
+                    Track projects, deadlines, and progress.
+                </p>
+            </section>
+
+            <button id="add-project-btn" type="button">+ New Project</button>
+
+            <section class="clients-toolbar">
+                <input type="search" id="project-search" placeholder="Search projects...">
+                <button id="search-btn">Search</button>
+            </section>
+
+            <div id="project-form-container" class="form-card" hidden>
+                <h3 id="project-form-title">Create New Project</h3>
+
+                <form id="project-form">
+                    <label for="project-name">Project Name</label>
+                    <input id="project-name" type="text" required>
+
+                    <label for="project-client">Select Client</label>
+                    <select id="project-client" required>
+                        <option value="">Loading clients...</option>
+                    </select>
+
+                    <label for="project-description">Description</label>
+                    <textarea id="project-description"></textarea>
+
+                    <label for="project-status">Status</label>
+                    <select id="project-status" required>
+                        <option value="planning">Planning</option>
+                        <option value="active">Active</option>
+                        <option value="review">Review</option>
+                        <option value="completed">Completed</option>
+                        <option value="on_hold">On Hold</option>
+                        <option value="cancelled">Cancelled</option>
+                    </select>
+
+                    <label for="project-start-date">Start Date</label>
+                    <input id="project-start-date" type="date">
+
+                    <label for="project-deadline">Deadline</label>
+                    <input id="project-deadline" type="date">
+
+                    <div class="form-actions">
+                        <button type="submit">Save Project</button>
+                        <button id="cancel-project-btn" type="button">Cancel</button>
+                    </div>
+                </form>
+            </div>
+            <div id="assign-team-container" class="form-card" hidden>
+                <h3>Assign Team Members</h3>
+
+                <form id="assign-team-form">
+                    <label for="team-members-select">Select Team Members</label>
+
+                    <select id="team-members-select" multiple size="6">
+                    </select>
+
+                    <div class="form-actions">
+                        <button type="submit">Save Assignment</button>
+                        <button id="cancel-assign-btn" type="button">Cancel</button>
+                    </div>
+                </form>
+            </div>
+
+
+            <p id="projects-message" role="status"></p>
+
+            <section class="clients-panel">
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Project</th>
+                                <th>Client ID</th>
+                                <th>Status</th>
+                                <th>Start Date</th>
+                                <th>Deadline</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="projects-table-body"></tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="/projects.js"></script>
+    <script src="/notification-badge.js"></script>
+</body>
+
+</html>
