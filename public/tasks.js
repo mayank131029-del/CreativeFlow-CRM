@@ -116,7 +116,6 @@ async function loadTaskProjects() {
         const projects = await response.json();
 
         allProjects = projects;
-        console.log("Projects with assigned users:", allProjects);
 
         taskProjectSelect.innerHTML =
             '<option value="">Select a project</option>';
@@ -559,7 +558,6 @@ async function loadCurrentUser() {
 
     const data = await response.json();
 
-    console.log("Me response:", data);
 
     if (!response.ok) {
         throw new Error(data.message || "Could not load current user");

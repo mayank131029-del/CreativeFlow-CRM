@@ -13,28 +13,79 @@
     <div class="app-layout">
 
         <aside class="sidebar">
-            <h2>CreativeFlow</h2>
+            <div class="brand">
+                <div class="brand-mark">C</div>
+                <div>
+                    <h2>CREATIVE<span>FLOW</span></h2>
+                    <p>AGENCY WORKSPACE</p>
+                </div>
+            </div>
 
-            <!-- Keep this sidebar consistent with your other CRM pages -->
-            <nav>
-                <a href="/dashboard.html">Dashboard</a>
-                <a href="/clients.html">Clients</a>
-                <a href="/projects.html">Projects</a>
-                <a href="/tasks.html">Tasks</a>
-                <a href="/invoices-list.html">Invoices</a>
-                <a href="/agency-settings.html" class="active">Agency Setup</a>
+
+            <nav class="sidebar-nav" aria-label="Main navigation">
+                <a href="/dashboard.html" class="nav-item">
+                    <img class="nav-icon" src="../assets/dashboard.png" alt="">
+                    <span>Dashboard</span>
+                </a>
+
+                <a href="/clients.html" class="nav-item">
+                    <img class="nav-icon" src="../assets/client.png" alt="">
+                    <span>Clients</span>
+                </a>
+
+                <a href="/projects.html" class="nav-item">
+                    <img class="nav-icon" src="../assets/projects.png" alt="">
+                    <span>Projects</span>
+                </a>
+                <a href="/tasks.html" class="nav-item">
+                    <img class="nav-icon" src="../assets/task.png" alt="">
+                    <span>Tasks</span>
+                </a>
+
+                <div class="sidebar-label secondary-label">BUSINESS</div>
+
+
+
+                <a href="/invoices.html" class="nav-item">
+                    <img class="nav-icon" src="../assets/invoice.png" alt="">
+                    <span>Invoices & Payments</span>
+                </a>
+
+                <a href="/team&users.html" class="nav-item">
+                    <img class="nav-icon" src="../assets/team.png" alt="">
+                    <span>Team & Users</span>
+                </a>
+
+                <a href="/agency-settings.html" class="nav-item active">
+                    <img class="nav-icon" src="../assets/profile.png" alt="">
+                    <span>Profile</span>
+                </a>
+
             </nav>
 
-            <button type="button" id="logout-btn">Logout</button>
         </aside>
 
         <main class="main-content">
-            <header class="page-header">
-                <div>
-                    <h1>Agency Setup</h1>
-                    <p>Manage your agency profile, branding, and billing details.</p>
+            <header class="topbar">
+                <span>Profile</span>
+
+                <div class="topbar-actions">
+                    <button onclick="window.location.href='notifications.html';" id="notification-bell" class="notification-bell" type="button" aria-label="Notifications"
+                        title="Notifications">
+                        <img class="nav-icon" src="../assets/notification.png" alt="">
+                        <span id="notification-badge" class="notification-badge" hidden>
+                            0
+                        </span>
+                    </button>
+
+                    <button id="logout-btn" type="button">Logout</button>
                 </div>
             </header>
+
+            <section class="page-heading">
+                <h1>Agency Setup</h1>
+                <p>Manage your agency profile, branding, and billing details.</p>
+            </section>
 
             <section class="agency-card">
 

@@ -236,7 +236,8 @@ form button:hover {
 
 .nav-icon {
     width: 20px;
-    color: #82968a;
+    aspect-ratio: 1;
+    /* color: #82968a; */
     text-align: center;
     font-size: 17px;
 }
@@ -2714,7 +2715,7 @@ body.modal-open {
 /* Create Invoice button */
 #create-invoice-btn,
 #open-invoice-modal {
-    margin-top: 10px;
+    margin: 10px 0;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -3360,7 +3361,7 @@ body.modal-open {
 .agency-profile-grid p {
     margin: 8px 0 0;
     overflow-wrap: anywhere;
-    color: #f8fafc;
+    color: #252525;
     font-weight: 500;
     white-space: pre-line;
 }
@@ -3559,7 +3560,7 @@ body.crm-body {
 .form-card,
 .invoice-modal-content,
 .agency-card,
-.agency-profile-grid > div {
+.agency-profile-grid>div {
     background: #FFFFFF !important;
     border-color: #E2E2DE !important;
     box-shadow: var(--shadow-sm);
@@ -3913,9 +3914,836 @@ button:hover,
 }
 
 @media (max-width: 800px) {
+
     .sidebar,
     .sidebar[hidden] {
         background: #242424 !important;
         border-color: #383838 !important;
+    }
+}
+
+.icons {
+    width: 100%;
+
+}
+
+
+
+/* Team & Users page */
+
+.team-summary {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.team-summary-card {
+    padding: 20px;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    background: #fff;
+}
+
+.team-summary-card span {
+    color: #6b7280;
+    font-size: 14px;
+}
+
+.team-summary-card h2 {
+    margin: 10px 0 0;
+    font-size: 26px;
+    color: #111827;
+}
+
+.team-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.team-toolbar input,
+.team-toolbar select {
+    min-width: 180px;
+    flex: 1;
+}
+
+.team-toolbar #add-staff-btn {
+    margin-left: auto;
+}
+
+#staff-form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+#staff-form input,
+#staff-form select,
+#staff-form textarea {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+#staff-form small {
+    color: #6b7280;
+    font-size: 12px;
+}
+
+#staff-form-message,
+#team-message {
+    color: #b91c1c;
+}
+
+@media (max-width: 768px) {
+    .team-summary {
+        grid-template-columns: 1fr;
+    }
+
+    .team-toolbar {
+        align-items: stretch;
+    }
+
+    .team-toolbar #add-staff-btn {
+        margin-left: 0;
+    }
+}
+
+
+/* Team Search & Toolbar */
+
+.team-toolbar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 20px 0;
+}
+
+.team-toolbar input[type="search"],
+.team-toolbar select {
+    height: 42px;
+    padding: 0 14px;
+    border: 1px solid #d1d5db;
+    border-radius: 7px;
+    background: #fff;
+    color: #1f2937;
+    font-family: inherit;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.team-toolbar input[type="search"] {
+    flex: 1;
+    min-width: 220px;
+}
+
+.team-toolbar select {
+    min-width: 190px;
+    cursor: pointer;
+}
+
+.team-toolbar input[type="search"]:focus,
+.team-toolbar select:focus {
+    border-color: #374151;
+    box-shadow: 0 0 0 3px rgba(55, 65, 81, 0.1);
+}
+
+/* Toolbar buttons */
+
+.team-toolbar button {
+    height: 42px;
+    padding: 0 18px;
+    border: 1px solid #d1d5db;
+    border-radius: 7px;
+    background: #fff;
+    color: #374151;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.team-toolbar #search-team-btn {
+    background: #374151;
+    border-color: #374151;
+    color: #fff;
+}
+
+.team-toolbar #search-team-btn:hover {
+    background: #1f2937;
+    border-color: #1f2937;
+}
+
+.team-toolbar #add-staff-btn {
+    margin-left: auto;
+    background: #111827;
+    border-color: #111827;
+    color: #fff;
+}
+
+.team-toolbar #add-staff-btn:hover {
+    background: #374151;
+    border-color: #374151;
+}
+
+.team-toolbar button:focus-visible {
+    outline: 2px solid #6b7280;
+    outline-offset: 3px;
+}
+
+/* Responsive toolbar */
+
+@media (max-width: 768px) {
+
+    .team-toolbar input[type="search"],
+    .team-toolbar select {
+        flex: 1 1 100%;
+        width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
+    }
+
+    .team-toolbar button {
+        flex: 1;
+    }
+
+    .team-toolbar #add-staff-btn {
+        margin-left: 0;
+        flex: 1 1 100%;
+    }
+}
+
+
+
+/* Employment Type Dropdown */
+
+#staff-employment-type {
+    width: 100%;
+    height: 42px;
+    padding: 0 14px;
+    border: 1px solid #d1d5db;
+    border-radius: 7px;
+    background-color: #fff;
+    color: #1f2937;
+    font-family: inherit;
+    font-size: 14px;
+    cursor: pointer;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    appearance: auto;
+}
+
+#staff-employment-type:hover {
+    border-color: #9ca3af;
+}
+
+#staff-employment-type:focus {
+    border-color: #374151;
+    box-shadow: 0 0 0 3px rgba(55, 65, 81, 0.1);
+}
+
+#staff-employment-type option {
+    padding: 10px;
+    background: #fff;
+    color: #1f2937;
+}
+
+/* Edit Button in Team Table */
+
+#team-table-body button {
+    padding: 7px 15px;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    background: #fff;
+    color: #374151;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition:
+        background-color 0.2s ease,
+        color 0.2s ease,
+        border-color 0.2s ease;
+}
+
+#team-table-body button:hover {
+    background: #1f2937;
+    color: #fff;
+    border-color: #1f2937;
+}
+
+#team-table-body button:focus-visible {
+    outline: 2px solid #6b7280;
+    outline-offset: 2px;
+}
+
+/* Table Action Alignment */
+
+#team-table-body td:last-child {
+    white-space: nowrap;
+}
+
+#team-table-body td:last-child button {
+    min-width: 62px;
+}
+
+
+#team-table-body .delete-staff-btn {
+    margin-left: 6px;
+    padding: 7px 12px;
+    border: 1px solid #fecaca;
+    border-radius: 6px;
+    background: #fff;
+    color: #b91c1c;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease;
+}
+
+#team-table-body .delete-staff-btn:hover {
+    background: #b91c1c;
+    border-color: #b91c1c;
+    color: #fff;
+}
+
+#team-table-body .delete-staff-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+
+
+/* ==============================
+   INVOICES & STAFF PAYMENT TABS
+============================== */
+
+.payment-tabs {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    /* margin: 24px 0; */
+    padding: 6px;
+    width: fit-content;
+    max-width: 100%;
+    background: #e9eaec;
+    border: 1px solid #dedfe2;
+    border-radius: 10px;
+}
+
+.payment-tab {
+    padding: 11px 20px;
+    border: none;
+    border-radius: 7px;
+    background: transparent;
+    color: #626772;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.payment-tab:hover {
+    color: #17191f;
+    background: #f4f4f5;
+}
+
+.payment-tab.active {
+    background: #ffffff !important;
+    color: #17191f !important;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+
+.payment-tab:focus-visible {
+    outline: 2px solid #555b66;
+    outline-offset: 2px;
+}
+
+/* Hide inactive sections */
+.payment-tab-content[hidden] {
+    display: none !important;
+}
+
+/* ==============================
+   STAFF PAYMENT HEADING
+============================== */
+
+#staff-payments-section .page-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 24px;
+}
+
+#staff-payments-section .page-heading h1 {
+    margin: 0 0 6px;
+    color: #17191f;
+    font-size: 25px;
+    font-weight: 700;
+}
+
+#staff-payments-section .page-heading p {
+    margin: 0;
+    color: #737782;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+#add-staff-payment-btn {
+    padding: 11px 17px;
+    border: 1px solid #252830;
+    border-radius: 8px;
+    background: #252830;
+    color: #ffffff;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+#add-staff-payment-btn:hover {
+    background: #3a3e48;
+}
+
+/* ==============================
+   PAYMENT SUMMARY CARDS
+============================== */
+
+#staff-payments-section .invoice-summary {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 24px;
+}
+
+#staff-payments-section .summary-card {
+    padding: 22px;
+    border: 1px solid #e2e3e6;
+    border-radius: 12px;
+    background: #ffffff;
+    box-shadow: 0 2px 8px rgba(20, 24, 32, 0.025);
+}
+
+#staff-payments-section .summary-card h3 {
+    margin: 0 0 14px;
+    color: #737782;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+#staff-payments-section .summary-card p {
+    margin: 0;
+    color: #20232a;
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+}
+
+/* ==============================
+   SEARCH & STATUS FILTER
+============================== */
+
+#staff-payments-section .invoice-filters {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+#staff-payment-search,
+#staff-payment-status {
+    min-height: 43px;
+    padding: 0 13px;
+    border: 1px solid #dedfe3;
+    border-radius: 8px;
+    outline: none;
+    background: #ffffff;
+    color: #292c34;
+    font: inherit;
+    font-size: 13px;
+    transition: border-color 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+#staff-payment-search {
+    width: min(320px, 100%);
+}
+
+#staff-payment-status {
+    min-width: 160px;
+    cursor: pointer;
+}
+
+#staff-payment-search::placeholder {
+    color: #9a9da6;
+}
+
+#staff-payment-search:focus,
+#staff-payment-status:focus {
+    border-color: #737782;
+    box-shadow: 0 0 0 3px rgba(80, 85, 96, 0.08);
+}
+
+/* ==============================
+   STAFF PAYMENT TABLE
+============================== */
+
+#staff-payments-section .invoice-table-container {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid #e2e3e6;
+    border-radius: 12px;
+    background: #ffffff;
+}
+
+#staff-payment-table {
+    width: 100%;
+    min-width: 850px;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+#staff-payment-table thead {
+    background: #f6f7f8;
+}
+
+#staff-payment-table th {
+    padding: 15px 16px;
+    border-bottom: 1px solid #e4e5e8;
+    color: #737782;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.45px;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+#staff-payment-table td {
+    padding: 16px;
+    border-bottom: 1px solid #eeeeef;
+    color: #373a43;
+    font-size: 13px;
+    vertical-align: middle;
+}
+
+#staff-payment-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+#staff-payment-table tbody tr:hover {
+    background: #fafafa;
+}
+
+#staff-payment-table td[colspan] {
+    padding: 32px 16px;
+    color: #858994;
+    text-align: center;
+}
+
+/* Status and message text */
+#staff-payment-message {
+    margin-top: 14px;
+    color: #737782;
+    font-size: 13px;
+}
+
+/* ==============================
+   RESPONSIVE LAYOUT
+============================== */
+
+@media (max-width: 768px) {
+    .payment-tabs {
+        width: 100%;
+    }
+
+    .payment-tab {
+        flex: 1;
+        padding: 11px 8px;
+        font-size: 12px;
+    }
+
+    #staff-payments-section .invoice-summary {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    #staff-payments-section .summary-card {
+        padding: 18px;
+    }
+
+    #staff-payments-section .summary-card p {
+        font-size: 23px;
+    }
+
+    #staff-payments-section .page-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    #add-staff-payment-btn {
+        width: 100%;
+    }
+
+    #staff-payments-section .invoice-filters {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    #staff-payment-search,
+    #staff-payment-status {
+        width: 100%;
+    }
+}
+
+
+/* ==============================
+   STAFF PAYMENT MODAL
+============================== */
+
+.payment-modal[hidden] {
+    display: none !important;
+}
+
+.payment-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(20, 22, 27, 0.55);
+    backdrop-filter: blur(4px);
+    overflow-y: auto;
+}
+
+.payment-modal-content {
+    width: 100%;
+    max-width: 620px;
+    max-height: calc(100vh - 40px);
+    overflow-y: auto;
+    padding: 28px;
+    border: 1px solid #e4e5e8;
+    border-radius: 14px;
+    background: #ffffff;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.18);
+    animation: paymentModalEnter 0.2s ease-out;
+}
+
+@keyframes paymentModalEnter {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Modal heading */
+
+.payment-modal-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 26px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid #eeeeef;
+}
+
+.payment-modal-header h2 {
+    margin: 0 0 7px;
+    color: #20232a;
+    font-size: 22px;
+    font-weight: 700;
+}
+
+.payment-modal-header p {
+    margin: 0;
+    color: #777b85;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.payment-modal-close {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    border: none;
+    border-radius: 8px;
+    background: #f2f3f5;
+    color: #4e525b;
+    font-size: 25px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.payment-modal-close:hover {
+    background: #e5e6e9;
+}
+
+/* Form layout */
+
+#staff-payment-form {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.payment-form-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.payment-form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+.payment-form-group[hidden] {
+    display: none !important;
+}
+
+.payment-form-group label {
+    color: #373a43;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.payment-form-group input,
+.payment-form-group select,
+.payment-form-group textarea {
+    width: 100%;
+    min-width: 0;
+    padding: 12px 13px;
+    border: 1px solid #dedfe3;
+    border-radius: 8px;
+    outline: none;
+    background: #ffffff;
+    color: #292c34;
+    font: inherit;
+    font-size: 13px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.payment-form-group input,
+.payment-form-group select {
+    min-height: 43px;
+}
+
+.payment-form-group textarea {
+    min-height: 90px;
+    resize: vertical;
+    line-height: 1.5;
+}
+
+.payment-form-group input::placeholder,
+.payment-form-group textarea::placeholder {
+    color: #a0a3ab;
+}
+
+.payment-form-group input:focus,
+.payment-form-group select:focus,
+.payment-form-group textarea:focus {
+    border-color: #666b76;
+    box-shadow: 0 0 0 3px rgba(80, 85, 96, 0.08);
+}
+
+/* Form buttons */
+
+.payment-form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 8px;
+    padding-top: 20px;
+    border-top: 1px solid #eeeeef;
+}
+
+.payment-form-actions button {
+    min-height: 42px;
+    padding: 0 18px;
+    border: 1px solid #252830;
+    border-radius: 8px;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+#save-staff-payment {
+    background: #252830;
+    color: #ffffff;
+}
+
+#save-staff-payment:hover {
+    background: #3a3e48;
+}
+
+.payment-form-actions .payment-cancel-btn {
+    border-color: #dedfe3;
+    background: #ffffff;
+    color: #444751;
+}
+
+.payment-form-actions .payment-cancel-btn:hover {
+    background: #f3f4f5;
+}
+
+#staff-payment-form-message {
+    color: #626772;
+    font-size: 13px;
+}
+
+/* Mobile layout */
+
+@media (max-width: 600px) {
+    .payment-modal {
+        align-items: flex-start;
+        padding: 12px;
+    }
+
+    .payment-modal-content {
+        max-height: calc(100vh - 24px);
+        padding: 20px;
+        border-radius: 12px;
+    }
+
+    .payment-modal-header h2 {
+        font-size: 19px;
+    }
+
+    .payment-form-row {
+        grid-template-columns: 1fr;
+        gap: 18px;
+    }
+
+    .payment-form-actions {
+        flex-direction: column-reverse;
+    }
+
+    .payment-form-actions button {
+        width: 100%;
     }
 }

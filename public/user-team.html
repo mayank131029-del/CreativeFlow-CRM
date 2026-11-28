@@ -1,0 +1,313 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Team & Users | CreativeFlow CRM</title>
+    <link rel="stylesheet" href="/style.css">
+    <script src="team.js" defer></script>
+</head>
+
+<body>
+    <div class="app-layout">
+
+        <aside class="sidebar">
+            <h2>CreativeFlow</h2>
+
+            <div class="sidebar-label">WORKSPACE</div>
+
+            <nav class="sidebar-nav" aria-label="Main navigation">
+                <a href="/dashboard.html" class="nav-item">
+                    <img class="nav-icon" src="../assets/dashboard.png" alt="">
+                    <span>Dashboard</span>
+                </a>
+
+                <a href="/clients.html" class="nav-item">
+                    <img class="nav-icon" src="../assets/client.png" alt="">
+                    <span>Clients</span>
+                </a>
+
+                <a href="/projects.html" class="nav-item">
+                    <img class="nav-icon" src="../assets/project.png" alt="">
+                    <span>Projects</span>
+                </a>
+
+                <a href="/tasks.html" class="nav-item">
+                    <img class="nav-icon" src="../assets/task.png" alt="">
+                    <span>Tasks</span>
+                </a>
+
+                <div class="sidebar-label secondary-label">BUSINESS</div>
+
+                <a href="/invoices.html" class="nav-item">
+                    <img class="nav-icon" src="../assets/invoice.png" alt="">
+                    <span>Invoices & Payments</span>
+                </a>
+
+                <a href="/team.html" class="nav-item active">
+                    <img class="nav-icon" src="../assets/team.png" alt="">
+                    <span>Team & Users</span>
+                </a>
+
+                <a href="/profile.html" class="nav-item">
+                    <img class="nav-icon" src="../assets/profile.png" alt="">
+                    <span>Profile</span>
+                </a>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+
+            <header class="topbar">
+                <span>Team & Users</span>
+
+                <div class="topbar-actions">
+                    <button
+                        onclick="window.location.href='notifications.html';"
+                        id="notification-bell"
+                        class="notification-bell"
+                        type="button"
+                        aria-label="Notifications"
+                        title="Notifications">
+
+                        <img class="nav-icon"
+                             src="../assets/notification.png"
+                             alt="">
+
+                        <span id="notification-badge"
+                              class="notification-badge"
+                              hidden>
+                            0
+                        </span>
+                    </button>
+
+                    <button id="logout-btn" type="button">
+                        Logout
+                    </button>
+                </div>
+            </header>
+
+            <section class="page-heading">
+                <h1>Team & Users</h1>
+                <p>Manage your agency's team members and staff details.</p>
+            </section>
+
+            <section class="team-summary">
+                <div class="team-summary-card">
+                    <span>Total Staff</span>
+                    <h2 id="total-staff">0</h2>
+                </div>
+
+                <div class="team-summary-card">
+                    <span>Monthly Staff</span>
+                    <h2 id="monthly-staff">0</h2>
+                </div>
+
+                <div class="team-summary-card">
+                    <span>Freelancers</span>
+                    <h2 id="freelance-staff">0</h2>
+                </div>
+            </section>
+
+            <section class="team-toolbar">
+
+                <input
+                    type="search"
+                    id="team-search"
+                    placeholder="Search name, designation or email..."
+                    aria-label="Search staff">
+
+                <select id="employment-filter" aria-label="Filter by employment type">
+                    <option value="">All Employment Types</option>
+                    <option value="monthly">Monthly</option>
+                    <option value="freelance">Freelance</option>
+                </select>
+
+                <button id="search-team-btn" type="button">
+                    Search
+                </button>
+
+                <button id="add-staff-btn" type="button">
+                    + Add Staff Member
+                </button>
+
+            </section>
+
+            <p id="team-message" role="status"></p>
+
+            <!-- Add/Edit Staff Modal -->
+            <div id="staff-modal" class="client-modal hidden">
+
+                <div class="client-form">
+
+                    <div class="client-form-header">
+                        <h2 id="staff-modal-title">Add Staff Member</h2>
+
+                        <button
+                            type="button"
+                            id="close-staff-modal"
+                            class="close-btn"
+                            aria-label="Close form">
+                            &times;
+                        </button>
+                    </div>
+
+                    <form id="staff-form">
+
+                        <input type="hidden" id="staff-id">
+
+                        <label for="staff-name">Full Name</label>
+                        <input
+                            type="text"
+                            id="staff-name"
+                            name="name"
+                            placeholder="Enter full name"
+                            required>
+
+                        <label for="staff-email">Email Address</label>
+                        <input
+                            type="email"
+                            id="staff-email"
+                            name="email"
+                            placeholder="name@company.com"
+                            required>
+
+                        <div id="password-field">
+                            <label for="staff-password">Password</label>
+                            <input
+                                type="password"
+                                id="staff-password"
+                                name="password"
+                                placeholder="Create login password"
+                                minlength="8"
+                                autocomplete="new-password">
+                            <small>Required when creating a new staff account.</small>
+                        </div>
+
+                        <label for="staff-phone">Phone Number</label>
+                        <input
+                            type="tel"
+                            id="staff-phone"
+                            name="phone"
+                            placeholder="Enter phone number"
+                            required>
+
+                        <label for="staff-designation">Designation</label>
+                        <input
+                            type="text"
+                            id="staff-designation"
+                            name="designation"
+                            placeholder="e.g. Graphic Designer"
+                            required>
+
+                        <label for="staff-joining-date">Joining Date</label>
+                        <input
+                            type="date"
+                            id="staff-joining-date"
+                            name="joiningDate"
+                            required>
+
+                        <label for="staff-employment-type">Employment Type</label>
+                        <select
+                            id="staff-employment-type"
+                            name="employmentType"
+                            required>
+                            <option value="">Select employment type</option>
+                            <option value="monthly">Monthly Employee</option>
+                            <option value="freelance">Freelancer</option>
+                        </select>
+
+                        <div id="compensation-field">
+
+                            <label for="staff-compensation">
+                                <span id="compensation-label">Monthly Salary (₹)</span>
+                            </label>
+
+                            <input
+                                type="number"
+                                id="staff-compensation"
+                                name="compensation"
+                                min="0"
+                                step="0.01"
+                                placeholder="Enter amount"
+                                required>
+
+                            <small id="compensation-help">
+                                Fixed monthly compensation.
+                            </small>
+
+                        </div>
+
+                        <label for="staff-skills">Skills</label>
+                        <textarea
+                            id="staff-skills"
+                            name="skills"
+                            rows="3"
+                            placeholder="Enter skills separated by commas"></textarea>
+
+                        <p id="staff-form-message" role="status"></p>
+
+                        <div class="client-form-actions">
+                            <button type="button" id="cancel-staff-form">
+                                Cancel
+                            </button>
+
+                            <button type="submit" id="save-staff-btn">
+                                Save Staff Member
+                            </button>
+                        </div>
+
+                    </form>
+                </div>
+            </div>
+
+            <!-- Staff Table -->
+            <section class="clients-panel">
+
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Designation</th>
+                                <th>Email</th>
+                                <th>Phone</th>
+                                <th>Employment</th>
+                                <th>Skills</th>
+                                <th class="compensation-column">Compensation</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="team-table-body">
+                            <tr>
+                                <td colspan="8">Loading team members...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="pagination">
+                    <button id="prev-team-page" type="button">
+                        Previous
+                    </button>
+
+                    <span id="team-page-info">Page 1</span>
+
+                    <button id="next-team-page" type="button">
+                        Next
+                    </button>
+                </div>
+
+            </section>
+
+        </main>
+    </div>
+
+    <script src="/team.js"></script>
+    <script src="/notification-badge.js"></script>
+</body>
+
+</html>

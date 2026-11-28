@@ -292,7 +292,7 @@ async function loadClients() {
 
         const data = await apiRequest("/client");
 
-        console.log("Client API response:", data);
+
 
         let clients = [];
 
@@ -442,9 +442,6 @@ async function createInvoice(event) {
         showMessage("Please enter a valid invoice amount.", "error");
         return;
     }
-    console.log("Selected client ID:", clientId);
-    console.log("Selected project ID:", projectId);
-    console.log("Available projects:", allProjects);
 
 
     const invoiceData = {
@@ -864,6 +861,49 @@ clientGstinInput.addEventListener("input", () => {
         clientGstinMessage.textContent = "GSTIN format looks valid.";
     }
 });
+
+const addStaffPaymentBtn = document.getElementById("add-staff-payment-btn")
+const paymentStaffSelect = document.getElementById("payment-staff");
+
+async function loadPaymentStaff() {
+    try {
+        const token = sessionStorage.getItem("crmToken");
+
+        const response = await fetch("/users/team", {
+            headers: {
+                Authorization: `Bearer ${token}`
+            }
+        });
+
+        if (!response.ok) {
+            throw new Error("Could not load staff members.");
+        }
+
+        const staff = await response.json();
+
+        paymentStaffSelect.innerHTML =
+            '<option value="">Select staff member</option>';
+
+        staff.forEach(member => {
+            const option = document.createElement("option");
+
+            option.value = member._id;
+            option.textContent = member.designation
+                ? `${member.name} — ${member.designation}`
+                : member.name;
+
+            paymentStaffSelect.appendChild(option);
+        });
+
+    } catch (error) {
+        console.error("Staff loading error:", error);
+
+        paymentStaffSelect.innerHTML =
+            '<option value="">Unable to load staff</option>';
+    }
+}
+
+addStaffPaymentBtn.addEventListener("click", loadPaymentStaff);
 
 
 
