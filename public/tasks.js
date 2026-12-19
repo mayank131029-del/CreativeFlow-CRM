@@ -32,7 +32,9 @@ addTaskBtn.addEventListener("click", () => {
     }
 
     hideTaskForm();
+    loadTaskAssignees("");
     showTaskForm();
+    taskFormContainer.scrollIntoView({ behavior: "smooth", block: "start" });
 });
 
 cancelTaskBtn.addEventListener("click", hideTaskForm);
@@ -89,7 +91,15 @@ taskForm.addEventListener("submit", async (event) => {
             throw new Error(result.message || "Failed to create task");
         }
 
+        const isEditing = Boolean(editingTaskId);
         hideTaskForm();
+
+        if (window.CRM) {
+            window.CRM.showToast(
+                isEditing ? "Task updated successfully." : "Task created successfully.",
+                "success"
+            );
+        }
 
         await loadTaskAssignees("");
         await loadTasks();

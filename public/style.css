@@ -1619,8 +1619,12 @@ form button:hover {
 }
 
 /* Form container */
+#task-form-container[hidden] {
+    display: none !important;
+}
+
 #task-form-container {
-    display: none;
+    display: block;
     background: #0D1812;
     border: 1px solid #263B2E;
     border-radius: 14px;
@@ -5389,4 +5393,9 @@ button:hover,
     background: rgba(74, 222, 128, 0.18);
     border-color: rgba(74, 222, 128, 0.6);
     color: #4ade80;
+}
+
+/* Global safety net: ensure HTML hidden attribute always hides elements */
+[hidden] {
+    display: none !important;
 }
