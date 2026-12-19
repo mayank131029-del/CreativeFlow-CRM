@@ -1,29 +1,12 @@
 
-const token = sessionStorage.getItem("crmToken");
-
-if (!token) {
-    window.location.href = "/";
-}
-
 let currentUserRole = null;
 const tableBody = document.getElementById("clients-table-body");
 const message = document.getElementById("clients-message");
 const searchInput = document.getElementById("client-search");
 const pageInfo = document.getElementById("page-info");
 
-
 async function getCurrentUserRole() {
-    const response = await fetch("/dashboard", {
-        headers: {
-            Authorization: `Bearer ${token}`
-        }
-    });
-
-    if (!response.ok) {
-        throw new Error("Could not verify your role.");
-    }
-
-    const data = await response.json();
+    const data = await window.CRM.apiRequest("/dashboard");
     return data.role;
 }
 
@@ -32,9 +15,13 @@ let currentPage = 1;
 const pageLimit = 10;
 let totalPages = 1;
 
-document.getElementById("logout-btn").addEventListener("click", () => {
+document.getElementById("logout-btn").addEventListener("click", async () => {
+    try {
+        await fetch("/logout", { method: "POST" });
+    } catch {}
     sessionStorage.removeItem("crmToken");
-    window.location.href = "/";
+    sessionStorage.removeItem("crmRole");
+    window.location.replace("/");
 });
 
 async function loadClients() {
@@ -51,9 +38,7 @@ async function loadClients() {
 
     try {
         const response = await fetch(`/client?${params}`, {
-            headers: {
-                Authorization: `Bearer ${token}`
-            }
+            credentials: "same-origin"
         });
 
         if (response.status === 401 || response.status === 403) {
@@ -68,9 +53,9 @@ async function loadClients() {
             throw new Error(result.message || "Could not load clients.");
         }
 
-        totalPages = result.totalPages;
+        totalPages = Math.max(1, result.totalPages || 0);
         pageInfo.textContent =
-            `Page ${result.page} of ${result.totalPages}`;
+            `Page ${result.page} of ${totalPages}`;
 
         document.getElementById("prev-page").disabled =
             currentPage <= 1;
@@ -130,18 +115,18 @@ async function loadClients() {
 }
 
 async function deleteClient(clientId, clientName) {
-    const confirmed = confirm(
-        `Are you sure you want to delete "${clientName}"?`
-    );
+    const confirmed = await window.CRM.confirmDialog({
+        title: "Delete Client",
+        message: `Are you sure you want to delete "${clientName}"?`,
+        confirmText: "Delete Client"
+    });
 
     if (!confirmed) return;
 
     try {
         const response = await fetch(`/client/${clientId}`, {
             method: "DELETE",
-            headers: {
-                Authorization: `Bearer ${token}`
-            }
+            credentials: "same-origin"
         });
 
         const result = await response.json();
@@ -272,9 +257,9 @@ addClientForm.addEventListener("submit", async (event) => {
             isEditing ? `/client/${editId}` : "/client",
             {
                 method: isEditing ? "PUT" : "POST",
+                credentials: "same-origin",
                 headers: {
-                    "Content-Type": "application/json",
-                    Authorization: `Bearer ${token}`
+                    "Content-Type": "application/json"
                 },
                 body: JSON.stringify(clientData)
             }
@@ -304,18 +289,26 @@ addClientForm.addEventListener("submit", async (event) => {
         searchInput.value = "";
         await loadClients();
 
-        message.textContent = "Client added successfully.";
+        message.textContent = isEditing
+            ? "Client updated successfully."
+            : "Client added successfully.";
     } catch (error) {
         formMessage.textContent = error.message;
     } finally {
         saveClientBtn.disabled = false;
-        saveClientBtn.textContent = "Save Client";
+        saveClientBtn.textContent = addClientForm.dataset.editId
+            ? "Update Client"
+            : "Save Client";
     }
 });
 
 async function initializeClientsPage() {
     try {
         currentUserRole = await getCurrentUserRole();
+
+        if (window.CRM) {
+            window.CRM.renderSidebar(currentUserRole, "clients");
+        }
 
         const addButton = document.getElementById("add-client-btn");
 

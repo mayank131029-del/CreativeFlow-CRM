@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register | Creative Agency CRM</title>
+    <link rel="stylesheet" href="/style.css">
+    <script src="/register.js" defer></script>
+</head>
+<body>
+    <main class="login-container">
+        <section class="login-card">
+            <h1>Creative Agency CRM</h1>
+            <p class="subtitle">Create a team member account.</p>
+
+            <form id="register-form">
+                <label for="reg-name">Full Name</label>
+                <input type="text" id="reg-name" placeholder="Your full name" required>
+
+                <label for="reg-email">Email address</label>
+                <input type="email" id="reg-email" placeholder="you@example.com" required>
+
+                <label for="reg-password">Password</label>
+                <input type="password" id="reg-password" placeholder="Minimum 8 characters" minlength="8" required>
+
+                <button type="submit" id="register-button">Create account</button>
+                <p id="register-message" role="status"></p>
+            </form>
+
+            <p class="auth-switch-link">
+                Already have an account? <a href="/">Sign in</a>
+            </p>
+        </section>
+    </main>
+</body>
+</html>

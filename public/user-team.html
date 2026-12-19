@@ -7,7 +7,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Team & Users | CreativeFlow CRM</title>
     <link rel="stylesheet" href="/style.css">
-    <script src="team.js" defer></script>
 </head>
 
 <body>
@@ -46,12 +45,12 @@
                     <span>Invoices & Payments</span>
                 </a>
 
-                <a href="/team.html" class="nav-item active">
+                <a href="/user-team.html" class="nav-item active">
                     <img class="nav-icon" src="../assets/team.png" alt="">
                     <span>Team & Users</span>
                 </a>
 
-                <a href="/profile.html" class="nav-item">
+                <a href="/agency-settings.html" class="nav-item">
                     <img class="nav-icon" src="../assets/profile.png" alt="">
                     <span>Profile</span>
                 </a>
@@ -65,7 +64,6 @@
 
                 <div class="topbar-actions">
                     <button
-                        onclick="window.location.href='notifications.html';"
                         id="notification-bell"
                         class="notification-bell"
                         type="button"
@@ -91,9 +89,15 @@
 
             <section class="page-heading">
                 <h1>Team & Users</h1>
-                <p>Manage your agency's team members and staff details.</p>
+                <p>Manage agency staff, roles, and client portal accounts.</p>
             </section>
 
+            <div class="workspace-tabs" role="tablist">
+                <button type="button" class="team-tab active" data-tab="staff">Agency Staff</button>
+                <button type="button" class="team-tab" data-tab="clients">Client Portal Users</button>
+            </div>
+
+            <div id="staff-tab-panel">
             <section class="team-summary">
                 <div class="team-summary-card">
                     <span>Total Staff</span>
@@ -173,6 +177,14 @@
                             name="email"
                             placeholder="name@company.com"
                             required>
+
+                        <div id="role-field">
+                            <label for="staff-role">Account Role</label>
+                            <select id="staff-role" name="role">
+                                <option value="team_member">Team Member</option>
+                                <option value="manager">Manager</option>
+                            </select>
+                        </div>
 
                         <div id="password-field">
                             <label for="staff-password">Password</label>
@@ -271,6 +283,7 @@
                         <thead>
                             <tr>
                                 <th>Name</th>
+                                <th>Role</th>
                                 <th>Designation</th>
                                 <th>Email</th>
                                 <th>Phone</th>
@@ -302,10 +315,69 @@
                 </div>
 
             </section>
+            </div>
+
+            <!-- Client Portal Users Tab -->
+            <div id="clients-tab-panel" hidden>
+                <section class="team-toolbar">
+                    <button id="add-client-user-btn" type="button">+ Create Client Login</button>
+                </section>
+                <p id="client-users-message" role="status"></p>
+                <section class="clients-panel">
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>User Name</th>
+                                    <th>Email</th>
+                                    <th>Linked Client</th>
+                                    <th>Created</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="client-users-table-body">
+                                <tr><td colspan="5">Loading client accounts...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Create Client User Modal -->
+            <div id="client-user-modal" class="client-modal hidden">
+                <div class="client-form">
+                    <div class="client-form-header">
+                        <h2>Create Client Portal User</h2>
+                        <button type="button" id="close-client-user-modal" class="close-btn">&times;</button>
+                    </div>
+                    <form id="client-user-form">
+                        <label for="cu-client">Client Company</label>
+                        <select id="cu-client" required>
+                            <option value="">Select client...</option>
+                        </select>
+
+                        <label for="cu-name">Full Name</label>
+                        <input type="text" id="cu-name" placeholder="Client contact name" required>
+
+                        <label for="cu-email">Login Email</label>
+                        <input type="email" id="cu-email" placeholder="client@company.com" required>
+
+                        <label for="cu-password">Temporary Password</label>
+                        <input type="password" id="cu-password" minlength="8" placeholder="Minimum 8 characters" required>
+
+                        <p id="client-user-form-message" role="status"></p>
+                        <div class="client-form-actions">
+                            <button type="button" id="cancel-client-user-form">Cancel</button>
+                            <button type="submit" id="save-client-user-btn">Create Account</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
 
         </main>
     </div>
 
+    <script src="/layout.js"></script>
     <script src="/team.js"></script>
     <script src="/notification-badge.js"></script>
 </body>

@@ -1,16 +1,13 @@
 
-const token = sessionStorage.getItem("crmToken");
-
 const message = document.getElementById("dashboard-message");
 const logoutButton = document.getElementById("logout-btn");
 
-if (!token) {
-    window.location.replace("/");
-} else {
-    loadTeamDashboard();
-}
+loadTeamDashboard();
 
-logoutButton.addEventListener("click", () => {
+logoutButton.addEventListener("click", async () => {
+    try {
+        await fetch("/logout", { method: "POST", credentials: "same-origin" });
+    } catch {}
     sessionStorage.removeItem("crmToken");
     sessionStorage.removeItem("crmRole");
     window.location.replace("/");
@@ -21,9 +18,7 @@ async function loadTeamDashboard() {
 
     try {
         const response = await fetch("/dashboard", {
-            headers: {
-                Authorization: `Bearer ${token}`
-            }
+            credentials: "same-origin"
         });
 
         const data = await response.json();
@@ -88,6 +83,10 @@ function renderDashboard(data) {
     document.getElementById("team-unread-count").textContent =
         data.unreadNotifications ?? 0;
 
+    if (window.CRM) {
+        window.CRM.renderSidebar("team_member", "dashboard");
+    }
+
     renderRecentProjects(data.recentProjects);
     renderUpcomingTasks(data.upcomingTasks);
 }
@@ -110,7 +109,11 @@ function renderRecentProjects(projects) {
         item.className = "record-item";
 
         const title = document.createElement("h3");
-        title.textContent = project.name || "Untitled project";
+        const link = document.createElement("a");
+        link.href = `/project-details.html?id=${encodeURIComponent(project._id)}`;
+        link.className = "table-link";
+        link.textContent = project.name || "Untitled project";
+        title.appendChild(link);
 
         const details = document.createElement("p");
         details.textContent =

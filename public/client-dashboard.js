@@ -1,18 +1,16 @@
 
-const token = sessionStorage.getItem("crmToken");
-
 const message = document.getElementById("dashboard-message");
 const logoutButton = document.getElementById("logout-btn");
 const sidebarNav = document.querySelector(".sidebar-nav");
 
-if (!token) {
-    window.location.replace("/");
-} else {
-    loadClientDashboard();
-}
+loadClientDashboard();
 
-logoutButton.addEventListener("click", () => {
+logoutButton.addEventListener("click", async () => {
+    try {
+        await fetch("/logout", { method: "POST", credentials: "same-origin" });
+    } catch {}
     sessionStorage.removeItem("crmToken");
+    sessionStorage.removeItem("crmRole");
     window.location.replace("/");
 });
 
@@ -21,9 +19,7 @@ async function loadClientDashboard() {
 
     try {
         const response = await fetch("/dashboard", {
-            headers: {
-                Authorization: `Bearer ${token}`
-            }
+            credentials: "same-origin"
         });
 
         if (response.status === 401) {
@@ -85,6 +81,10 @@ function renderClientDashboard(data) {
     document.getElementById("client-revision-count").textContent =
         data.pendingRevisions ?? 0;
 
+    if (window.CRM) {
+        window.CRM.renderSidebar("client", "dashboard");
+    }
+
     renderClientProjects(data.recentProjects || []);
 }
 
@@ -105,7 +105,11 @@ function renderClientProjects(projects) {
         const name = document.createElement("h3");
         const status = document.createElement("p");
 
-        name.textContent = project.name || "Untitled project";
+        const link = document.createElement("a");
+        link.href = `/project-details.html?id=${encodeURIComponent(project._id)}`;
+        link.className = "table-link";
+        link.textContent = project.name || "Untitled project";
+        name.appendChild(link);
         status.textContent =
             `Status: ${formatStatus(project.status)}`;
 
@@ -122,9 +126,7 @@ async function loadClientNotifications() {
 
     try {
         const response = await fetch("/notifications", {
-            headers: {
-                Authorization: `Bearer ${token}`
-            }
+            credentials: "same-origin"
         });
 
         if (!response.ok) {

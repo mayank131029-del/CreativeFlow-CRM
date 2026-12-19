@@ -4,11 +4,13 @@ const multer = require("multer");
 const path = require("path");
 const fs = require("fs");
 const crypto = require("crypto");
+const { matchesImageSignature } = require("../utils/fileSignature");
 
 function createAgencySettingsRoute(
     agencySettings,
     checkAuth,
-    checkrole
+    checkrole,
+    logAudit = () => {}
 ) {
     const router = express.Router();
 
@@ -143,6 +145,12 @@ function createAgencySettingsRoute(
                     gstin
                 } = req.body;
 
+                const cleanupUploadedFile = () => {
+                    if (req.file) {
+                        fs.unlink(req.file.path, () => {});
+                    }
+                };
+
                 // Required fields.
                 if (
                     typeof name !== "string" ||
@@ -154,9 +162,7 @@ function createAgencySettingsRoute(
                     typeof businessAddress !== "string" ||
                     !businessAddress.trim()
                 ) {
-                    if (req.file) {
-                        fs.unlink(req.file.path, () => {});
-                    }
+                    cleanupUploadedFile();
 
                     return res.status(400).json({
                         message:
@@ -165,12 +171,14 @@ function createAgencySettingsRoute(
                 }
 
                 if (name.trim().length > 150) {
+                    cleanupUploadedFile();
                     return res.status(400).json({
                         message: "Agency name is too long."
                     });
                 }
 
                 if (phone.trim().length > 30) {
+                    cleanupUploadedFile();
                     return res.status(400).json({
                         message: "Phone number is too long."
                     });
@@ -179,6 +187,7 @@ function createAgencySettingsRoute(
                 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
                 if (!emailPattern.test(email.trim())) {
+                    cleanupUploadedFile();
                     return res.status(400).json({
                         message: "Enter a valid email address."
                     });
@@ -196,6 +205,7 @@ function createAgencySettingsRoute(
                             throw new Error("Invalid protocol");
                         }
                     } catch {
+                        cleanupUploadedFile();
                         return res.status(400).json({
                             message:
                                 "Enter a valid website URL beginning with https:// or http://."
@@ -204,6 +214,7 @@ function createAgencySettingsRoute(
                 }
 
                 if (businessAddress.trim().length > 1000) {
+                    cleanupUploadedFile();
                     return res.status(400).json({
                         message: "Business address is too long."
                     });
@@ -221,8 +232,17 @@ function createAgencySettingsRoute(
                     normalizedGSTIN &&
                     !gstinPattern.test(normalizedGSTIN)
                 ) {
+                    cleanupUploadedFile();
                     return res.status(400).json({
                         message: "Enter a validly formatted 15-character GSTIN."
+                    });
+                }
+
+                // Verify true image magic bytes (prevents disguised non-image uploads)
+                if (req.file && !matchesImageSignature(req.file.path, req.file.mimetype)) {
+                    cleanupUploadedFile();
+                    return res.status(400).json({
+                        message: "Uploaded logo file is corrupted or not a valid PNG, JPG, or WebP image."
                     });
                 }
 
@@ -257,8 +277,22 @@ function createAgencySettingsRoute(
                     { upsert: true }
                 );
 
+                // Remove the previous logo file after saving the new one
+                if (req.file && existingAgency?.logo && existingAgency.logo !== logoPath) {
+                    const oldLogoName = path.basename(existingAgency.logo);
+                    const oldLogoPath = path.join(uploadDirectory, oldLogoName);
+                    fs.unlink(oldLogoPath, () => {});
+                }
+
                 const savedAgency = await agencySettings.findOne({
                     _id: "main-agency"
+                });
+
+                logAudit(req, {
+                    action: "agency_settings.updated",
+                    entityType: "agency_settings",
+                    entityId: "main-agency",
+                    summary: `Updated agency profile for ${savedAgency.name}`
                 });
 
                 res.json({

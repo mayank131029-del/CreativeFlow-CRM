@@ -21,40 +21,40 @@
 
 
             <nav class="sidebar-nav" aria-label="Main navigation">
-                <a href="/dashboard.html" class="nav-item">
+                <a href="/dashboard.html" class="nav-item" id="sidebar-dashboard">
                     <img class="nav-icon" src="../assets/dashboard.png" alt="">
                     <span>Dashboard</span>
                 </a>
 
-                <a href="/clients.html" class="nav-item">
+                <a href="/clients.html" class="nav-item" id="sidebar-clients">
                     <img class="nav-icon" src="../assets/client.png" alt="">
                     <span>Clients</span>
                 </a>
 
-                <a href="/projects.html" class="nav-item">
-                    <img class="nav-icon" src="../assets/projects.png" alt="">
+                <a href="/projects.html" class="nav-item" id="sidebar-projects">
+                    <img class="nav-icon" src="../assets/project.png" alt="">
                     <span>Projects</span>
                 </a>
-                <a href="/tasks.html" class="nav-item">
+                <a href="/tasks.html" class="nav-item" id="sidebar-tasks">
                     <img class="nav-icon" src="../assets/task.png" alt="">
                     <span>Tasks</span>
                 </a>
 
-                <div class="sidebar-label secondary-label">BUSINESS</div>
+                <div class="sidebar-label secondary-label" id="sidebar-business-label">BUSINESS</div>
 
 
 
-                <a href="/invoices.html" class="nav-item active">
+                <a href="/invoices.html" class="nav-item active" id="sidebar-invoices">
                     <img class="nav-icon" src="../assets/invoice.png" alt="">
                     <span>Invoices & Payments</span>
                 </a>
 
-                <a href="/team&users.html" class="nav-item">
+                <a href="/user-team.html" class="nav-item" id="sidebar-team">
                     <img class="nav-icon" src="../assets/team.png" alt="">
                     <span>Team & Users</span>
                 </a>
 
-                <a href="/agency-settings.html" class="nav-item">
+                <a href="/agency-settings.html" class="nav-item" id="sidebar-profile">
                     <img class="nav-icon" src="../assets/profile.png" alt="">
                     <span>Profile</span>
                 </a>
@@ -71,7 +71,7 @@
                 <span>Invoices & Payments</span>
 
                 <div class="topbar-actions">
-                    <button onclick="window.location.href='notifications.html';" id="notification-bell"
+                    <button id="notification-bell"
                         class="notification-bell" type="button" aria-label="Notifications" title="Notifications">
                         <img class="nav-icon" src="../assets/notification.png" alt="">
                         <span id="notification-badge" class="notification-badge" hidden>
@@ -232,7 +232,7 @@
                                     <th>Invoice No.</th>
                                     <th>Client</th>
                                     <th>Project</th>
-                                    <th>Amount</th>
+                                    <th>Amount / Paid</th>
                                     <th>Due Date</th>
                                     <th>Status</th>
                                     <th>Actions</th>
@@ -243,6 +243,7 @@
                     </div>
 
                     <p id="invoice-message">Loading invoices...</p>
+                </section>
             </div>
 
 
@@ -419,114 +420,87 @@
 
 
 
-        </main>
+            <!-- Client Invoice Payments Modal -->
+            <div id="client-payment-modal" class="payment-modal" hidden>
+                <div class="payment-modal-content">
+                    <div class="payment-modal-header">
+                        <div>
+                            <h2 id="cp-modal-title">Invoice Payments</h2>
+                            <p id="cp-modal-subtitle">Track payments and remaining balance.</p>
+                        </div>
+                        <button type="button" id="close-client-payment-modal" class="payment-modal-close" aria-label="Close modal">&times;</button>
+                    </div>
+
+                    <div class="cp-balance-summary">
+                        <div><span>Total</span><strong id="cp-total">₹0</strong></div>
+                        <div><span>Paid</span><strong id="cp-paid">₹0</strong></div>
+                        <div><span>Remaining</span><strong id="cp-remaining">₹0</strong></div>
+                    </div>
+
+                    <form id="client-payment-form" class="cp-form">
+                        <div class="payment-form-row">
+                            <div class="payment-form-group">
+                                <label for="cp-amount">Amount (₹) *</label>
+                                <input type="number" id="cp-amount" min="0.01" step="0.01" required>
+                            </div>
+                            <div class="payment-form-group">
+                                <label for="cp-method">Method *</label>
+                                <select id="cp-method" required>
+                                    <option value="upi">UPI</option>
+                                    <option value="bank_transfer">Bank Transfer</option>
+                                    <option value="card">Card</option>
+                                    <option value="cash">Cash</option>
+                                    <option value="other">Other</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="payment-form-row">
+                            <div class="payment-form-group">
+                                <label for="cp-txn">Transaction ID</label>
+                                <input type="text" id="cp-txn" placeholder="Optional reference">
+                            </div>
+                            <div class="payment-form-group">
+                                <label for="cp-date">Payment Date</label>
+                                <input type="date" id="cp-date">
+                            </div>
+                        </div>
+                        <div class="payment-form-group">
+                            <label for="cp-notes">Notes</label>
+                            <input type="text" id="cp-notes" placeholder="Optional note">
+                        </div>
+                        <div class="payment-form-actions">
+                            <button type="submit" id="cp-submit-btn">Record Payment</button>
+                        </div>
+                    </form>
+
+                    <div class="cp-history">
+                        <h3>Payment History</h3>
+                        <div class="table-wrapper">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Method</th>
+                                        <th>Ref</th>
+                                        <th>Amount</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="cp-history-body">
+                                    <tr><td colspan="5">No payments yet.</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
 
         </main>
     </div>
 
+    <script src="/layout.js"></script>
     <script src="/invoices.js"></script>
-
-    <script>
-        const paymentTabs = document.querySelectorAll(".payment-tab");
-        const paymentSections = document.querySelectorAll(".payment-tab-content");
-
-        paymentTabs.forEach(tab => {
-            tab.addEventListener("click", () => {
-                const target = tab.dataset.tab;
-
-                paymentTabs.forEach(item => {
-                    item.classList.toggle("active", item === tab);
-                });
-
-                paymentSections.forEach(section => {
-                    section.hidden = section.id !== `${target}-section`;
-                });
-            });
-        });
-    </script>
-
-    <script>
-        // Staff payment modal
-        const staffPaymentModal = document.getElementById("staff-payment-modal");
-        const closeStaffPaymentBtn = document.getElementById("close-staff-payment-modal");
-        const cancelStaffPaymentBtn = document.getElementById("cancel-staff-payment");
-        const staffPaymentForm = document.getElementById("staff-payment-form");
-
-        // Payment type fields
-        const paymentType = document.getElementById("payment-type");
-        const paymentPeriodGroup = document.getElementById("payment-period-group");
-        const paymentProjectGroup = document.getElementById("payment-project-group");
-        const paymentPeriod = document.getElementById("payment-period");
-        const paymentProject = document.getElementById("payment-project");
-
-        // Open modal
-        addStaffPaymentBtn.addEventListener("click", () => {
-            staffPaymentModal.hidden = false;
-        });
-
-        // Close modal
-        function closeStaffPaymentModal() {
-            staffPaymentModal.hidden = true;
-        }
-
-        closeStaffPaymentBtn.addEventListener("click", closeStaffPaymentModal);
-        cancelStaffPaymentBtn.addEventListener("click", closeStaffPaymentModal);
-
-        // Close when clicking the backdrop
-        staffPaymentModal.addEventListener("click", (event) => {
-            if (event.target === staffPaymentModal) {
-                closeStaffPaymentModal();
-            }
-        });
-
-        // Close using Escape
-        document.addEventListener("keydown", (event) => {
-            if (event.key === "Escape" && !staffPaymentModal.hidden) {
-                closeStaffPaymentModal();
-            }
-        });
-
-        // Switch between salary and project payment
-        function updatePaymentTypeFields() {
-            const isMonthly = paymentType.value === "monthly";
-
-            paymentPeriodGroup.hidden = !isMonthly;
-            paymentProjectGroup.hidden = isMonthly;
-
-            paymentPeriod.required = isMonthly;
-            paymentProject.required = !isMonthly;
-        }
-
-        paymentType.addEventListener("change", updatePaymentTypeFields);
-
-        // Show or hide payment method based on status
-        const paymentStatus = document.getElementById("payment-status");
-        const paymentMethodGroup = document.getElementById("payment-method-group");
-
-        function updatePaymentMethodField() {
-            paymentMethodGroup.hidden = paymentStatus.value !== "paid";
-        }
-
-        paymentStatus.addEventListener("change", updatePaymentMethodField);
-
-        // Initial field states
-        updatePaymentTypeFields();
-        updatePaymentMethodField();
-
-        // Reset form when modal closes
-        function resetStaffPaymentForm() {
-            staffPaymentForm.reset();
-            updatePaymentTypeFields();
-            updatePaymentMethodField();
-
-            document.getElementById("staff-payment-form-message").textContent = "";
-        }
-
-        cancelStaffPaymentBtn.addEventListener("click", resetStaffPaymentForm);
-        closeStaffPaymentBtn.addEventListener("click", resetStaffPaymentForm);
-    </script>
-
-
+    <script src="/notification-badge.js"></script>
 </body>
 
 </html>

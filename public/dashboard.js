@@ -1,17 +1,15 @@
 
-const token = sessionStorage.getItem("crmToken");
-
 const message = document.getElementById("dashboard-message");
 const logoutButton = document.getElementById("logout-btn");
 
-if (!token) {
-    window.location.replace("/");
-} else {
-    loadDashboard();
-}
+loadDashboard();
 
-logoutButton.addEventListener("click", () => {
+logoutButton.addEventListener("click", async () => {
+    try {
+        await fetch("/logout", { method: "POST", credentials: "same-origin" });
+    } catch {}
     sessionStorage.removeItem("crmToken");
+    sessionStorage.removeItem("crmRole");
     window.location.replace("/");
 });
 
@@ -21,9 +19,7 @@ async function loadDashboard() {
     try {
         const response = await fetch("/dashboard", {
             method: "GET",
-            headers: {
-                Authorization: `Bearer ${token}`
-            }
+            credentials: "same-origin"
         });
 
         const data = await response.json();
@@ -134,10 +130,14 @@ function renderDashboard(data) {
         if (card) {
             card.removeAttribute("hidden");
 
-            const heading = card.querySelector("h3");
+            const heading = card.querySelector(".stat-label, h3");
             if (heading) heading.textContent = label;
         }
     });
+
+    if (window.CRM) {
+        window.CRM.renderSidebar(role, "dashboard");
+    }
 
     renderRecentProjects(data.recentProjects);
     renderUpcomingTasks(data.upcomingTasks);
@@ -162,8 +162,11 @@ function renderRecentProjects(projects) {
         item.className = "record-item";
 
         const title = document.createElement("h3");
-        title.textContent =
-            project.name || project.title || "Untitled project";
+        const link = document.createElement("a");
+        link.href = `/project-details.html?id=${encodeURIComponent(project._id)}`;
+        link.className = "table-link";
+        link.textContent = project.name || project.title || "Untitled project";
+        title.appendChild(link);
 
         const details = document.createElement("p");
         details.textContent =

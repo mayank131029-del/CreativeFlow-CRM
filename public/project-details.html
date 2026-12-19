@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Project Workspace | CreativeFlow CRM</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+
+<body>
+    <div class="app-layout">
+        <aside class="sidebar"></aside>
+
+        <main class="main-content">
+            <header class="topbar">
+                <div class="topbar-breadcrumb">
+                    <a href="/projects.html" class="back-link">← Projects</a>
+                    <span class="crumb-sep">/</span>
+                    <span id="workspace-topbar-title">Workspace</span>
+                </div>
+
+                <div class="topbar-actions">
+                    <button id="notification-bell"
+                        class="notification-bell" type="button" aria-label="Notifications" title="Notifications">
+                        <img class="nav-icon" src="/assets/notification.png" alt="">
+                        <span id="notification-badge" class="notification-badge" hidden>0</span>
+                    </button>
+                    <button id="logout-btn" type="button">Logout</button>
+                </div>
+            </header>
+
+            <section class="workspace-hero">
+                <div>
+                    <div class="workspace-title-row">
+                        <h1 id="ws-project-name">Loading project...</h1>
+                        <span id="ws-project-status" class="status-pill">—</span>
+                    </div>
+                    <p id="ws-project-client" class="workspace-subtitle">—</p>
+                </div>
+                <div class="workspace-meta">
+                    <div>
+                        <span class="meta-label">Start Date</span>
+                        <strong id="ws-start-date">—</strong>
+                    </div>
+                    <div>
+                        <span class="meta-label">Deadline</span>
+                        <strong id="ws-deadline">—</strong>
+                    </div>
+                </div>
+            </section>
+
+            <section class="workspace-kpis">
+                <article class="workspace-kpi">
+                    <span>Files</span>
+                    <strong id="kpi-files">0</strong>
+                </article>
+                <article class="workspace-kpi">
+                    <span>Comments</span>
+                    <strong id="kpi-comments">0</strong>
+                </article>
+                <article class="workspace-kpi">
+                    <span>Pending Approvals</span>
+                    <strong id="kpi-approvals">0</strong>
+                </article>
+                <article class="workspace-kpi">
+                    <span>Open Revisions</span>
+                    <strong id="kpi-revisions">0</strong>
+                </article>
+            </section>
+
+            <div class="workspace-tabs" role="tablist">
+                <button type="button" class="ws-tab active" data-tab="overview">Overview</button>
+                <button type="button" class="ws-tab" data-tab="files">Files</button>
+                <button type="button" class="ws-tab" data-tab="comments">Comments</button>
+                <button type="button" class="ws-tab" data-tab="approvals">Approvals</button>
+                <button type="button" class="ws-tab" data-tab="revisions">Revisions</button>
+            </div>
+
+            <!-- OVERVIEW TAB -->
+            <section id="tab-overview" class="ws-panel">
+                <div class="ws-overview-grid">
+                    <article class="ws-card">
+                        <h3>Project Brief</h3>
+                        <p id="ws-description" class="ws-brief-text">No description provided.</p>
+                    </article>
+                    <article class="ws-card">
+                        <h3>Assigned Team</h3>
+                        <div id="ws-team-list" class="chip-list">
+                            <span class="muted-text">No team members assigned yet.</span>
+                        </div>
+                    </article>
+                </div>
+            </section>
+
+            <!-- FILES TAB -->
+            <section id="tab-files" class="ws-panel" hidden>
+                <article id="add-file-card" class="ws-card" hidden>
+                    <div class="card-row-header">
+                        <h3>Add Deliverable</h3>
+                        <div class="file-mode-toggle">
+                            <button type="button" class="btn-sm btn-outline active" data-file-mode="upload">Upload File</button>
+                            <button type="button" class="btn-sm btn-outline" data-file-mode="link">External Link</button>
+                        </div>
+                    </div>
+
+                    <form id="upload-file-form" class="ws-inline-form">
+                        <input type="text" id="upload-file-name" placeholder="Display name (optional)">
+                        <input type="file" id="upload-file-input" required>
+                        <select id="upload-file-type" required>
+                            <option value="design">Design</option>
+                            <option value="document">Document</option>
+                            <option value="video">Video</option>
+                            <option value="prototype">Prototype</option>
+                            <option value="other">Other</option>
+                        </select>
+                        <button type="submit" class="btn-primary-sm" id="upload-file-btn">Upload (max 10 MB)</button>
+                    </form>
+
+                    <form id="add-file-form" class="ws-inline-form" hidden>
+                        <input type="text" id="file-name" placeholder="File name (e.g. Brand Deck v2)" required>
+                        <input type="url" id="file-url" placeholder="https://drive.google.com/..." required>
+                        <select id="file-type" required>
+                            <option value="design">Design</option>
+                            <option value="document">Document</option>
+                            <option value="video">Video</option>
+                            <option value="prototype">Prototype</option>
+                            <option value="other">Other</option>
+                        </select>
+                        <button type="submit" class="btn-primary-sm">+ Add Link</button>
+                    </form>
+                </article>
+
+                <article class="ws-card">
+                    <h3>Project Files</h3>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Type</th>
+                                    <th>Uploaded By</th>
+                                    <th>Added</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="files-table-body">
+                                <tr><td colspan="5">Loading files...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </article>
+            </section>
+
+            <!-- COMMENTS TAB -->
+            <section id="tab-comments" class="ws-panel" hidden>
+                <article class="ws-card">
+                    <h3>Project Discussion</h3>
+                    <div id="comments-thread" class="comments-thread">
+                        <p class="muted-text">Loading discussion...</p>
+                    </div>
+                    <form id="add-comment-form" class="comment-composer">
+                        <textarea id="comment-message" rows="2" placeholder="Write an update or question for the project..." required></textarea>
+                        <button type="submit" class="btn-primary-sm">Post Comment</button>
+                    </form>
+                </article>
+            </section>
+
+            <!-- APPROVALS TAB -->
+            <section id="tab-approvals" class="ws-panel" hidden>
+                <article id="request-approval-card" class="ws-card" hidden>
+                    <h3>Request Client Approval</h3>
+                    <form id="request-approval-form" class="ws-inline-form">
+                        <select id="approval-file-select" required>
+                            <option value="">Select a file...</option>
+                        </select>
+                        <input type="text" id="approval-message" placeholder="Note for the client (optional)">
+                        <button type="submit" class="btn-primary-sm">Send for Approval</button>
+                    </form>
+                </article>
+
+                <div id="approvals-list" class="ws-card-stack">
+                    <p class="muted-text">Loading approvals...</p>
+                </div>
+            </section>
+
+            <!-- REVISIONS TAB -->
+            <section id="tab-revisions" class="ws-panel" hidden>
+                <div id="revisions-list" class="ws-card-stack">
+                    <p class="muted-text">Loading revisions...</p>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="/layout.js"></script>
+    <script src="/notification-badge.js"></script>
+    <script src="/project-details.js"></script>
+</body>
+
+</html>

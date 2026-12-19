@@ -1,6 +1,4 @@
 
-const token = sessionStorage.getItem("crmToken");
-
 const taskProjectSelect = document.getElementById("task-project");
 const taskAssigneeSelect = document.getElementById("task-assignee");
 const tasksMessage = document.getElementById("tasks-message");
@@ -10,40 +8,48 @@ const taskFormContainer = document.getElementById("task-form-container");
 const cancelTaskBtn = document.getElementById("cancel-task-btn");
 const filterTaskStatus = document.getElementById("filter-task-status");
 const filterTaskPriority = document.getElementById("filter-task-priority");
+const taskSearchInput = document.getElementById("task-search");
+const taskSearchBtn = document.getElementById("search-btn");
 filterTaskStatus.addEventListener("change", loadTasks);
 filterTaskPriority.addEventListener("change", loadTasks);
+taskSearchInput?.addEventListener("input", loadTasks);
+taskSearchBtn?.addEventListener("click", loadTasks);
+
+function showTaskForm() {
+    taskFormContainer.hidden = false;
+}
+
+function hideTaskForm() {
+    editingTaskId = null;
+    taskForm.reset();
+    document.getElementById("task-form-title").textContent = "Create New Task";
+    taskFormContainer.hidden = true;
+}
 
 addTaskBtn.addEventListener("click", () => {
     if (!["admin", "manager"].includes(currentRole)) {
         return;
     }
 
-    taskFormContainer.hidden = false;
+    hideTaskForm();
+    showTaskForm();
 });
 
-cancelTaskBtn.addEventListener("click", () => {
-    editingTaskId = null;
-
-    taskForm.reset();
-
-    document.getElementById("task-form-title").textContent = "Add Task";
-
-    taskFormContainer.style.display = "none";
-});
+cancelTaskBtn.addEventListener("click", hideTaskForm);
 
 let allProjects = [];
 let currentRole = "";
+let currentUser = null;
 let teamMembersMap = {};
 let editingTaskId = null;
 
-if (!token) {
-    window.location.href = "/";
-}
-
-
-document.getElementById("logout-btn").addEventListener("click", () => {
+document.getElementById("logout-btn").addEventListener("click", async () => {
+    try {
+        await fetch("/logout", { method: "POST" });
+    } catch {}
     sessionStorage.removeItem("crmToken");
-    window.location.href = "/";
+    sessionStorage.removeItem("crmRole");
+    window.location.replace("/");
 });
 
 const taskForm = document.getElementById("task-form");
@@ -70,9 +76,9 @@ taskForm.addEventListener("submit", async (event) => {
 
         const response = await fetch(url, {
             method: method,
+            credentials: "same-origin",
             headers: {
-                "Content-Type": "application/json",
-                Authorization: `Bearer ${token}`
+                "Content-Type": "application/json"
             },
             body: JSON.stringify(taskData)
         });
@@ -83,11 +89,7 @@ taskForm.addEventListener("submit", async (event) => {
             throw new Error(result.message || "Failed to create task");
         }
 
-        editingTaskId = null;
-        document.getElementById("task-form-title").textContent = "Add Task";
-        taskForm.reset();
-
-        taskFormContainer.style.display = "none";
+        hideTaskForm();
 
         await loadTaskAssignees("");
         await loadTasks();
@@ -104,9 +106,7 @@ async function loadTaskProjects() {
             '<option value="">Loading projects...</option>';
 
         const response = await fetch("/projects", {
-            headers: {
-                Authorization: `Bearer ${token}`
-            }
+            credentials: "same-origin"
         });
 
         if (!response.ok) {
@@ -159,9 +159,7 @@ async function loadTaskAssignees(projectId) {
         const response = await fetch(
             `/projects/${projectId}/team`,
             {
-                headers: {
-                    Authorization: `Bearer ${token}`
-                }
+                credentials: "same-origin"
             }
         );
 
@@ -197,12 +195,7 @@ async function loadTaskAssignees(projectId) {
 
         taskAssigneeSelect.innerHTML =
             '<option value="">Failed to load team members</option>';
-    } finally {
-        if (taskAssigneeSelect.options.length > 0 &&
-            taskAssigneeSelect.options[0].value !== "" ||
-            taskAssigneeSelect.options.length > 1) {
-            taskAssigneeSelect.disabled = false;
-        }
+        taskAssigneeSelect.disabled = true;
     }
 }
 
@@ -217,9 +210,7 @@ async function loadTasks() {
         tasksMessage.textContent = "Loading tasks...";
 
         const response = await fetch("/tasks", {
-            headers: {
-                Authorization: `Bearer ${token}`
-            }
+            credentials: "same-origin"
         });
 
         if (!response.ok) {
@@ -248,6 +239,7 @@ async function loadTasks() {
 
         const selectedStatus = filterTaskStatus.value;
         const selectedPriority = filterTaskPriority.value;
+        const searchTerm = (taskSearchInput?.value || "").trim().toLowerCase();
 
         const filteredTasks = tasks.filter(task => {
             const matchesStatus =
@@ -256,8 +248,23 @@ async function loadTasks() {
             const matchesPriority =
                 !selectedPriority || task.priority === selectedPriority;
 
-            return matchesStatus && matchesPriority;
+            const matchesSearch =
+                !searchTerm ||
+                (task.title || "").toLowerCase().includes(searchTerm) ||
+                (task.description || "").toLowerCase().includes(searchTerm);
+
+            return matchesStatus && matchesPriority && matchesSearch;
         });
+
+        if (filteredTasks.length === 0) {
+            tableBody.innerHTML = `
+                <tr>
+                    <td colspan="7">No matching tasks found.</td>
+                </tr>
+            `;
+            tasksMessage.textContent = "";
+            return;
+        }
 
 
         filteredTasks.forEach(task => {
@@ -272,7 +279,7 @@ async function loadTasks() {
                 new Date(task.deadline) < new Date();
 
             const isUrgent =
-                task.priority === "high" &&
+                task.priority === "urgent" &&
                 task.status !== "completed";
 
             if (isOverdue) {
@@ -302,6 +309,7 @@ async function loadTasks() {
             <option value="todo" ${task.status === "todo" ? "selected" : ""}>To Do</option>
             <option value="in_progress" ${task.status === "in_progress" ? "selected" : ""}>In Progress</option>
             <option value="review" ${task.status === "review" ? "selected" : ""}>In Review</option>
+            <option value="on_hold" ${task.status === "on_hold" ? "selected" : ""}>On Hold</option>
             <option value="completed" ${task.status === "completed" ? "selected" : ""}>Completed</option>
         </select>
     </div>
@@ -360,27 +368,28 @@ function escapeHTML(value) {
 async function loadAllTeamMembers() {
     teamMembersMap = {};
 
-    for (const project of allProjects) {
-        try {
-            const response = await fetch(
-                `/projects/${project._id}/team`,
-                {
-                    headers: {
-                        Authorization: `Bearer ${token}`
-                    }
-                }
-            );
+    if (currentUser && currentUser._id) {
+        teamMembersMap[String(currentUser._id)] = currentUser.name;
+    }
 
-            if (!response.ok) continue;
+    if (!["admin", "manager"].includes(currentRole)) {
+        return;
+    }
 
-            const members = await response.json();
+    try {
+        const response = await fetch("/users/team", {
+            credentials: "same-origin"
+        });
 
-            members.forEach(member => {
-                teamMembersMap[String(member._id)] = member.name;
-            });
-        } catch (error) {
-            console.error("Error loading project team:", error);
-        }
+        if (!response.ok) return;
+
+        const members = await response.json();
+
+        members.forEach(member => {
+            teamMembersMap[String(member._id)] = member.name;
+        });
+    } catch (error) {
+        console.error("Error loading team members:", error);
     }
 }
 
@@ -396,9 +405,9 @@ document.getElementById("tasks-table-body").addEventListener("change", async (ev
     try {
         const response = await fetch(`/tasks/${taskId}`, {
             method: "PATCH",
+            credentials: "same-origin",
             headers: {
-                "Content-Type": "application/json",
-                Authorization: `Bearer ${token}`
+                "Content-Type": "application/json"
             },
             body: JSON.stringify({
                 status: newStatus
@@ -430,18 +439,18 @@ document.getElementById("tasks-table-body").addEventListener("click", async (eve
 
     const taskId = deleteButton.dataset.id;
 
-    const confirmed = confirm(
-        "Are you sure you want to delete this task?"
-    );
+    const confirmed = await window.CRM.confirmDialog({
+        title: "Delete Task",
+        message: "Are you sure you want to delete this task?",
+        confirmText: "Delete Task"
+    });
 
     if (!confirmed) return;
 
     try {
         const response = await fetch(`/tasks/${taskId}`, {
             method: "DELETE",
-            headers: {
-                Authorization: `Bearer ${token}`
-            }
+            credentials: "same-origin"
         });
 
         const data = await response.json();
@@ -461,14 +470,19 @@ document.getElementById("tasks-table-body").addEventListener("click", async (eve
 
 
 function roleBasedSidebar() {
+    if (window.CRM) {
+        window.CRM.renderSidebar(currentRole, "tasks");
+        return;
+    }
     const sidebarPermissions = {
         "sidebar-dashboard": ["admin", "manager", "team_member", "client"],
         "sidebar-clients": ["admin", "manager"],
         "sidebar-projects": ["admin", "manager", "team_member", "client"],
         "sidebar-tasks": ["admin", "manager", "team_member"],
-        "sidebar-business-label": ["admin", "manager"],
+        "sidebar-business-label": ["admin", "manager", "client"],
         "sidebar-invoices": ["admin", "manager", "client"],
-        "sidebar-team": ["admin"]
+        "sidebar-team": ["admin", "manager"],
+        "sidebar-profile": ["admin"]
     };
 
     // Show or hide sidebar items according to the logged-in role
@@ -514,9 +528,7 @@ document.getElementById("tasks-table-body").addEventListener("click", async (eve
 
     try {
         const response = await fetch(`/tasks/${taskId}`, {
-            headers: {
-                Authorization: `Bearer ${token}`
-            }
+            credentials: "same-origin"
         });
 
         const task = await response.json();
@@ -535,7 +547,7 @@ document.getElementById("tasks-table-body").addEventListener("click", async (eve
         document.getElementById("task-deadline").value =
             task.deadline ? new Date(task.deadline).toISOString().slice(0, 10) : "";
 
-        taskFormContainer.style.display = "block";
+        showTaskForm();
 
         taskProjectSelect.value = String(task.projectId);
 
@@ -551,9 +563,7 @@ document.getElementById("tasks-table-body").addEventListener("click", async (eve
 
 async function loadCurrentUser() {
     const response = await fetch("/me", {
-        headers: {
-            Authorization: `Bearer ${token}`
-        }
+        credentials: "same-origin"
     });
 
     const data = await response.json();
@@ -563,6 +573,7 @@ async function loadCurrentUser() {
         throw new Error(data.message || "Could not load current user");
     }
 
+    currentUser = data.user;
     currentRole = data.user.role;
 
     roleBasedSidebar();

@@ -1,7 +1,17 @@
 const express = require('express')
 const { ObjectId } = require('mongodb')
 
-function createinvoicesroute(client, invoices, users, checkAuth, checkrole, projects, counters) {
+const gstinPattern = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/;
+
+function normalizeGSTIN(value) {
+    if (value === undefined || value === null || value === "") return "";
+    if (typeof value !== "string") return null;
+    const normalized = value.trim().toUpperCase();
+    if (!normalized) return "";
+    return gstinPattern.test(normalized) ? normalized : null;
+}
+
+function createinvoicesroute(client, invoices, users, checkAuth, checkrole, projects, counters, payments, logAudit = () => {}) {
     const router = express.Router()
     router.post("/", checkAuth, checkrole("admin", "manager"), async (req, res) => {
 
@@ -12,8 +22,25 @@ function createinvoicesroute(client, invoices, users, checkAuth, checkrole, proj
                 projectId,
                 amount,
                 dueDate,
-                notes
+                notes,
+                agencyGstin,
+                clientGstin
             } = req.body;
+
+            const normalizedAgencyGstin = normalizeGSTIN(agencyGstin);
+            const normalizedClientGstin = normalizeGSTIN(clientGstin);
+
+            if (normalizedAgencyGstin === null) {
+                return res.status(400).json({
+                    message: "Agency GSTIN must be a valid 15-character GSTIN"
+                });
+            }
+
+            if (normalizedClientGstin === null) {
+                return res.status(400).json({
+                    message: "Client GSTIN must be a valid 15-character GSTIN"
+                });
+            }
 
             if (
                 !clientId ||
@@ -22,7 +49,7 @@ function createinvoicesroute(client, invoices, users, checkAuth, checkrole, proj
                 !dueDate
             ) {
                 return res.status(400).json({
-                    message: "clientId, projectId, invoiceNumber, amount and dueDate are required"
+                    message: "clientId, projectId, amount and dueDate are required"
                 });
             }
 
@@ -37,7 +64,7 @@ function createinvoicesroute(client, invoices, users, checkAuth, checkrole, proj
             }
 
 
-            if (typeof amount !== "number" || amount <= 0) {
+            if (typeof amount !== "number" || !Number.isFinite(amount) || amount <= 0) {
                 return res.status(400).json({
                     message: "Amount must be a number greater than 0"
                 });
@@ -74,7 +101,6 @@ function createinvoicesroute(client, invoices, users, checkAuth, checkrole, proj
                     message: "Client not found"
                 });
             }
-            console.log("Projects collection:", projects.collectionName);
             const project = await projects.findOne({
                 _id: projectObjectId
             });
@@ -136,9 +162,11 @@ function createinvoicesroute(client, invoices, users, checkAuth, checkrole, proj
                 clientId: clientObjectId,
                 projectId: projectObjectId,
                 invoiceNumber: invoiceNumber,
-                amount: amount,
+                amount: Math.round(amount * 100) / 100,
                 dueDate: parsedDueDate,
                 status: "draft",
+                agencyGstin: normalizedAgencyGstin,
+                clientGstin: normalizedAgencyGstin ? normalizedClientGstin : "",
                 notes: notes || "",
                 createdAt: new Date()
             };
@@ -185,8 +213,6 @@ function createinvoicesroute(client, invoices, users, checkAuth, checkrole, proj
         try {
 
 
-            await updateOverdueInvoices()
-
             const user = await users.findOne({
                 _id: new ObjectId(req.user.userId)
             });
@@ -201,6 +227,7 @@ function createinvoicesroute(client, invoices, users, checkAuth, checkrole, proj
 
 
             if (user.role === "admin" || user.role === "manager") {
+                await updateOverdueInvoices();
                 query = {};
             }
 
@@ -229,9 +256,30 @@ function createinvoicesroute(client, invoices, users, checkAuth, checkrole, proj
                 .sort({ createdAt: -1 })
                 .toArray();
 
+            // Enrich with paid/remaining totals when payments collection is wired
+            let paidMap = new Map();
+            if (payments && data.length > 0) {
+                const invoiceIds = data.map(inv => inv._id);
+                const totals = await payments.aggregate([
+                    { $match: { invoiceId: { $in: invoiceIds } } },
+                    { $group: { _id: "$invoiceId", totalPaid: { $sum: "$amount" } } }
+                ]).toArray();
+                paidMap = new Map(totals.map(t => [String(t._id), Math.round(t.totalPaid * 100)]));
+            }
+
+            const enrichedInvoices = data.map(inv => {
+                const paidPaise = paidMap.get(String(inv._id)) || 0;
+                const amountPaise = Math.round(Number(inv.amount || 0) * 100);
+                return {
+                    ...inv,
+                    totalPaid: paidPaise / 100,
+                    remainingAmount: Math.max(0, amountPaise - paidPaise) / 100
+                };
+            });
+
             return res.status(200).json({
-                count: data.length,
-                invoices: data
+                count: enrichedInvoices.length,
+                invoices: enrichedInvoices
             });
 
         } catch (error) {
@@ -353,14 +401,39 @@ function createinvoicesroute(client, invoices, users, checkAuth, checkrole, proj
                     amount,
                     dueDate,
                     status,
-                    notes
+                    notes,
+                    agencyGstin,
+                    clientGstin
                 } = req.body;
 
                 const updateData = {};
 
+                if (agencyGstin !== undefined) {
+                    const normalized = normalizeGSTIN(agencyGstin);
+                    if (normalized === null) {
+                        return res.status(400).json({
+                            message: "Agency GSTIN must be a valid 15-character GSTIN"
+                        });
+                    }
+                    updateData.agencyGstin = normalized;
+                    if (!normalized) {
+                        updateData.clientGstin = "";
+                    }
+                }
+
+                if (clientGstin !== undefined) {
+                    const normalized = normalizeGSTIN(clientGstin);
+                    if (normalized === null) {
+                        return res.status(400).json({
+                            message: "Client GSTIN must be a valid 15-character GSTIN"
+                        });
+                    }
+                    updateData.clientGstin = normalized;
+                }
+
                 if (invoiceNumber !== undefined) {
 
-                    if (!invoiceNumber.trim()) {
+                    if (typeof invoiceNumber !== "string" || !invoiceNumber.trim()) {
                         return res.status(400).json({
                             message: "Invoice number cannot be empty"
                         });
@@ -382,7 +455,7 @@ function createinvoicesroute(client, invoices, users, checkAuth, checkrole, proj
 
                 if (amount !== undefined) {
 
-                    if (typeof amount !== "number" || amount <= 0) {
+                    if (typeof amount !== "number" || !Number.isFinite(amount) || amount <= 0) {
                         return res.status(400).json({
                             message: "Amount must be a number greater than 0"
                         });
@@ -511,6 +584,13 @@ function createinvoicesroute(client, invoices, users, checkAuth, checkrole, proj
                         message: "Invoice not found"
                     });
                 }
+
+                logAudit(req, {
+                    action: "invoice.deleted",
+                    entityType: "invoice",
+                    entityId: invoiceObjectId,
+                    summary: `Deleted invoice ${invoice.invoiceNumber}`
+                });
 
                 return res.status(200).json({
                     message: "Invoice deleted successfully"

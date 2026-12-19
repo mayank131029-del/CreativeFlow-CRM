@@ -2,7 +2,7 @@ const express = require('express')
 const { ObjectId } = require('mongodb')
 
 
-function createapprovalroute(checkAuth, projects, checkrole, files, users, approvals) {
+function createapprovalroute(checkAuth, projects, checkrole, files, users, approvals, revisions, notifications) {
 
     const router = express.Router()
 
@@ -85,7 +85,7 @@ function createapprovalroute(checkAuth, projects, checkrole, files, users, appro
                 // Team Member must belong to the project
                 if (user.role === "team_member") {
 
-                    const isAssigned = project.assignedUsers.some(
+                    const isAssigned = (project.assignedUsers || []).some(
                         id => id.equals(user._id)
                     );
 
@@ -192,7 +192,48 @@ function createapprovalroute(checkAuth, projects, checkrole, files, users, appro
                 });
             }
 
-            res.json(data);
+            // Optional projectId filter
+            if (req.query.projectId) {
+                if (!ObjectId.isValid(req.query.projectId)) {
+                    return res.status(400).json({ message: "Invalid projectId" });
+                }
+                data = data.filter(a => String(a.projectId) === req.query.projectId);
+            }
+
+            // Enrich file and user names
+            const userIds = [
+                ...new Map(
+                    data
+                        .flatMap(a => [a.requestedBy, a.reviewedBy])
+                        .filter(Boolean)
+                        .map(id => [String(id), id])
+                ).values()
+            ];
+            const fileIds = [
+                ...new Map(
+                    data.map(a => a.fileId).filter(Boolean).map(id => [String(id), id])
+                ).values()
+            ];
+
+            const [userDocs, fileDocs] = await Promise.all([
+                userIds.length ? users.find({ _id: { $in: userIds } }, { projection: { name: 1 } }).toArray() : [],
+                fileIds.length ? files.find({ _id: { $in: fileIds } }, { projection: { name: 1, url: 1, type: 1 } }).toArray() : []
+            ]);
+
+            const userMap = new Map(userDocs.map(u => [String(u._id), u.name]));
+            const fileMap = new Map(fileDocs.map(f => [String(f._id), f]));
+
+            const enriched = data
+                .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+                .map(a => ({
+                    ...a,
+                    requestedByName: userMap.get(String(a.requestedBy)) || "Unknown",
+                    reviewedByName: a.reviewedBy ? (userMap.get(String(a.reviewedBy)) || "Unknown") : null,
+                    fileName: fileMap.get(String(a.fileId))?.name || "Deleted file",
+                    fileUrl: fileMap.get(String(a.fileId))?.url || null
+                }));
+
+            res.json(enriched);
 
         } catch (error) {
 
@@ -352,7 +393,7 @@ function createapprovalroute(checkAuth, projects, checkrole, files, users, appro
 
                 const teamMembers = await users.find({
                     _id: {
-                        $in: project.assignedUsers
+                        $in: project.assignedUsers || []
                     },
                     role: "team_member"
                 }).toArray();

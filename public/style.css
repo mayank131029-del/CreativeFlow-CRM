@@ -4747,3 +4747,646 @@ button:hover,
         width: 100%;
     }
 }
+
+/* =====================================================================
+   PRACTICAL UI ENHANCEMENTS: WORKSPACE, TOASTS, PROGRESS, TABS, AUTH
+   ===================================================================== */
+
+.crm-toast-container {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    pointer-events: none;
+}
+
+.crm-toast {
+    padding: 12px 18px;
+    border-radius: 10px;
+    background: #14221a;
+    border: 1px solid rgba(74, 222, 128, 0.28);
+    color: #f3f7f4;
+    font-size: 14px;
+    font-weight: 500;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    max-width: 360px;
+}
+
+.crm-toast.show {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.crm-toast-success {
+    border-color: rgba(74, 222, 128, 0.55);
+    background: #102619;
+    color: #bbf7d0;
+}
+
+.crm-toast-error {
+    border-color: rgba(248, 113, 113, 0.55);
+    background: #2b1416;
+    color: #fecaca;
+}
+
+.auth-switch-link {
+    margin-top: 18px;
+    text-align: center;
+    font-size: 14px;
+    color: #9ca3af;
+}
+
+.auth-switch-link a {
+    color: #4ade80;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.auth-switch-link a:hover {
+    text-decoration: underline;
+}
+
+/* Breadcrumb & Workspace */
+.topbar-breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 600;
+}
+
+.back-link {
+    color: #4ade80;
+    text-decoration: none;
+    font-size: 14px;
+}
+
+.back-link:hover {
+    text-decoration: underline;
+}
+
+.crumb-sep {
+    color: #6b7280;
+}
+
+.workspace-hero {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 20px;
+    margin: 24px 0 18px;
+    padding: 24px;
+    border-radius: 14px;
+    background: rgba(20, 32, 25, 0.9);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.workspace-title-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.workspace-title-row h1 {
+    margin: 0;
+    font-size: 26px;
+}
+
+.workspace-subtitle {
+    margin: 6px 0 0;
+    color: #9ca3af;
+}
+
+.workspace-meta {
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+}
+
+.meta-label {
+    display: block;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #9ca3af;
+    margin-bottom: 4px;
+}
+
+.workspace-kpis {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 14px;
+    margin-bottom: 20px;
+}
+
+.workspace-kpi {
+    padding: 16px 18px;
+    border-radius: 12px;
+    background: rgba(20, 32, 25, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.workspace-kpi span {
+    display: block;
+    font-size: 12px;
+    color: #9ca3af;
+    margin-bottom: 6px;
+}
+
+.workspace-kpi strong {
+    font-size: 24px;
+    color: #f3f7f4;
+}
+
+.workspace-tabs {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+    padding-bottom: 10px;
+}
+
+.ws-tab,
+.team-tab {
+    padding: 9px 16px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: transparent;
+    color: #cbd5e1;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.ws-tab:hover,
+.team-tab:hover {
+    background: rgba(74, 222, 128, 0.1);
+    color: #f3f7f4;
+}
+
+.ws-tab.active,
+.team-tab.active {
+    background: rgba(74, 222, 128, 0.18);
+    border-color: rgba(74, 222, 128, 0.5);
+    color: #4ade80;
+}
+
+.ws-overview-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 16px;
+}
+
+.ws-card {
+    padding: 20px;
+    border-radius: 12px;
+    background: rgba(20, 32, 25, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    margin-bottom: 16px;
+}
+
+.ws-card h3 {
+    margin: 0 0 12px;
+    font-size: 16px;
+}
+
+.ws-card-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.ws-brief-text {
+    color: #cbd5e1;
+    line-height: 1.65;
+    white-space: pre-wrap;
+    margin: 0;
+}
+
+.ws-inline-form {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 10px;
+    align-items: center;
+}
+
+.ws-inline-form input,
+.ws-inline-form select {
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(11, 18, 14, 0.85);
+    color: #f3f7f4;
+    font-size: 14px;
+}
+
+.chip-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.member-chip {
+    display: inline-flex;
+    flex-direction: column;
+    padding: 8px 12px;
+    border-radius: 10px;
+    background: rgba(74, 222, 128, 0.1);
+    border: 1px solid rgba(74, 222, 128, 0.25);
+    font-size: 13px;
+}
+
+.member-chip small {
+    color: #9ca3af;
+    font-size: 11px;
+}
+
+.status-pill,
+.type-badge,
+.role-tag {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: capitalize;
+    background: rgba(255, 255, 255, 0.08);
+    color: #e5e7eb;
+}
+
+.pill-active,
+.pill-approved,
+.pill-completed {
+    background: rgba(74, 222, 128, 0.18);
+    color: #4ade80;
+}
+
+.pill-pending,
+.pill-review,
+.pill-in-progress,
+.pill-in_progress {
+    background: rgba(251, 191, 36, 0.18);
+    color: #fbbf24;
+}
+
+.pill-changes_requested,
+.pill-cancelled,
+.pill-on-hold {
+    background: rgba(248, 113, 113, 0.18);
+    color: #f87171;
+}
+
+.pill-planning {
+    background: rgba(96, 165, 250, 0.18);
+    color: #60a5fa;
+}
+
+.table-link {
+    color: #4ade80;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.table-link:hover {
+    text-decoration: underline;
+}
+
+.open-project-btn {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 6px;
+    background: rgba(74, 222, 128, 0.16);
+    border: 1px solid rgba(74, 222, 128, 0.4);
+    color: #4ade80;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 600;
+    margin-right: 4px;
+}
+
+.btn-primary-sm,
+.btn-sm {
+    padding: 8px 12px;
+    border-radius: 7px;
+    border: 1px solid transparent;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.btn-primary-sm {
+    background: #22c55e;
+    color: #052e16;
+}
+
+.btn-outline {
+    background: transparent;
+    border-color: rgba(74, 222, 128, 0.4);
+    color: #4ade80;
+}
+
+.btn-success-sm {
+    background: rgba(74, 222, 128, 0.2);
+    border-color: rgba(74, 222, 128, 0.5);
+    color: #4ade80;
+}
+
+.btn-danger-sm,
+.delete-notification-btn {
+    background: rgba(248, 113, 113, 0.16);
+    border: 1px solid rgba(248, 113, 113, 0.4);
+    color: #fca5a5;
+    padding: 6px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.inline-status-select,
+.revision-status-select {
+    padding: 6px 8px;
+    border-radius: 7px;
+    background: rgba(11, 18, 14, 0.9);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: #f3f7f4;
+    font-size: 13px;
+}
+
+/* Comments */
+.comments-thread {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-height: 420px;
+    overflow-y: auto;
+    margin-bottom: 16px;
+}
+
+.comment-item {
+    padding: 14px;
+    border-radius: 10px;
+    background: rgba(11, 18, 14, 0.65);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.comment-own {
+    border-color: rgba(74, 222, 128, 0.3);
+}
+
+.comment-header,
+.card-row-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.comment-header .role-tag {
+    margin-left: 8px;
+    font-size: 10px;
+}
+
+.comment-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #9ca3af;
+}
+
+.comment-body {
+    margin: 8px 0 0;
+    color: #e5e7eb;
+    white-space: pre-wrap;
+    line-height: 1.5;
+}
+
+.comment-composer {
+    display: flex;
+    gap: 10px;
+    align-items: flex-end;
+    flex-wrap: wrap;
+}
+
+.comment-composer textarea {
+    flex: 1;
+    min-width: 240px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(11, 18, 14, 0.85);
+    color: #f3f7f4;
+    font-family: inherit;
+    resize: vertical;
+}
+
+.link-btn {
+    background: none;
+    border: none;
+    color: #4ade80;
+    cursor: pointer;
+    font-size: 12px;
+    padding: 0;
+}
+
+.link-danger {
+    color: #fca5a5;
+}
+
+.review-note {
+    margin: 10px 0;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: rgba(251, 191, 36, 0.1);
+    border-left: 3px solid #fbbf24;
+    font-size: 13px;
+}
+
+.review-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+    flex-wrap: wrap;
+}
+
+.review-comment-input {
+    flex: 1;
+    min-width: 200px;
+    padding: 8px 10px;
+    border-radius: 7px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(11, 18, 14, 0.9);
+    color: #f3f7f4;
+}
+
+.revision-controls,
+.action-cell,
+.notification-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+/* Invoice Payment Progress & Balance Summary */
+.mini-progress {
+    width: 110px;
+    height: 5px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.1);
+    margin: 4px 0;
+    overflow: hidden;
+}
+
+.mini-progress span {
+    display: block;
+    height: 100%;
+    background: #22c55e;
+}
+
+.sub-meta {
+    display: block;
+    font-size: 11px;
+    color: #9ca3af;
+}
+
+.cp-balance-summary {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin: 14px 0 18px;
+    padding: 12px;
+    border-radius: 10px;
+    background: rgba(11, 18, 14, 0.65);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.cp-balance-summary span {
+    display: block;
+    font-size: 12px;
+    color: #9ca3af;
+}
+
+.cp-balance-summary strong {
+    font-size: 16px;
+    color: #f3f7f4;
+}
+
+.cp-history {
+    margin-top: 20px;
+}
+
+.cp-history h3 {
+    margin: 0 0 10px;
+    font-size: 15px;
+}
+
+.muted-text {
+    color: #9ca3af;
+}
+
+@media (max-width: 720px) {
+    .workspace-hero {
+        padding: 18px;
+    }
+    .cp-balance-summary {
+        grid-template-columns: 1fr;
+    }
+    .crm-toast-container {
+        left: 16px;
+        right: 16px;
+        bottom: 16px;
+    }
+}
+
+/* Custom Confirm / Prompt Dialogs & File Upload Mode Toggle */
+.crm-dialog-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    background: rgba(3, 8, 5, 0.75);
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.crm-dialog {
+    width: 100%;
+    max-width: 420px;
+    padding: 24px;
+    border-radius: 14px;
+    background: #111c16;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    color: #f3f7f4;
+}
+
+.crm-dialog h3 {
+    margin: 0 0 10px;
+    font-size: 18px;
+}
+
+.crm-dialog p {
+    margin: 0 0 18px;
+    color: #cbd5e1;
+    line-height: 1.5;
+    font-size: 14px;
+}
+
+.crm-dialog label {
+    display: block;
+    font-size: 13px;
+    color: #9ca3af;
+    margin-bottom: 6px;
+}
+
+.crm-dialog textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(11, 18, 14, 0.9);
+    color: #f3f7f4;
+    font-family: inherit;
+    margin-bottom: 16px;
+    resize: vertical;
+}
+
+.crm-dialog-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+.btn-danger-solid {
+    background: #dc2626;
+    color: #fff;
+    border-color: #dc2626;
+}
+
+.btn-danger-solid:hover {
+    background: #b91c1c;
+}
+
+.file-mode-toggle {
+    display: flex;
+    gap: 8px;
+}
+
+.file-mode-toggle .btn-outline.active {
+    background: rgba(74, 222, 128, 0.18);
+    border-color: rgba(74, 222, 128, 0.6);
+    color: #4ade80;
+}

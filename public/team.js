@@ -1,13 +1,7 @@
 
 document.addEventListener("DOMContentLoaded", () => {
-    const token = sessionStorage.getItem("crmToken");
+    const token = null; // auth uses httpOnly cookie via credentials: "same-origin"
     const role = sessionStorage.getItem("crmRole");
-
-    // Authentication
-    if (!token) {
-        window.location.href = "/";
-        return;
-    }
 
     const isAdmin = role === "admin";
     const canManageStaff = isAdmin || role === "manager";
@@ -28,12 +22,12 @@ document.addEventListener("DOMContentLoaded", () => {
     let currentPage = 1;
     const pageSize = 8;
 
-    // API helper
+    // API helper (uses httpOnly cookie)
     async function apiRequest(url, options = {}) {
         const response = await fetch(url, {
             ...options,
+            credentials: "same-origin",
             headers: {
-                Authorization: `Bearer ${token}`,
                 ...(options.body ? {
                     "Content-Type": "application/json"
                 } : {}),
@@ -41,11 +35,11 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         });
 
-        if (response.status === 401 || response.status === 403) {
+        if (response.status === 401) {
             sessionStorage.removeItem("crmToken");
             sessionStorage.removeItem("crmRole");
-            window.location.href = "/";
-            throw new Error("Your session has expired or access is denied.");
+            window.location.replace("/");
+            throw new Error("Your session has expired. Please log in again.");
         }
 
         const data = await response.json().catch(() => ({}));
@@ -58,10 +52,13 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     // Logout
-    document.getElementById("logout-btn").addEventListener("click", () => {
+    document.getElementById("logout-btn").addEventListener("click", async () => {
+        try {
+            await fetch("/logout", { method: "POST" });
+        } catch {}
         sessionStorage.removeItem("crmToken");
         sessionStorage.removeItem("crmRole");
-        window.location.href = "/";
+        window.location.replace("/");
     });
 
     // Only Admin can create staff with the current POST route
@@ -181,6 +178,38 @@ document.addEventListener("DOMContentLoaded", () => {
             const row = document.createElement("tr");
 
             row.appendChild(createCell(member.name));
+
+            const roleCell = document.createElement("td");
+            if (isAdmin) {
+                const roleSelect = document.createElement("select");
+                roleSelect.className = "inline-status-select";
+                roleSelect.setAttribute("aria-label", `Role for ${member.name}`);
+                [["team_member", "Team Member"], ["manager", "Manager"], ["admin", "Admin"]].forEach(([val, label]) => {
+                    const opt = document.createElement("option");
+                    opt.value = val;
+                    opt.textContent = label;
+                    opt.selected = member.role === val;
+                    roleSelect.appendChild(opt);
+                });
+                roleSelect.addEventListener("change", async () => {
+                    try {
+                        await apiRequest(`/users/${encodeURIComponent(member._id)}/role`, {
+                            method: "PATCH",
+                            body: JSON.stringify({ role: roleSelect.value })
+                        });
+                        if (window.CRM) window.CRM.showToast("Role updated.", "success");
+                        await loadStaff();
+                    } catch (error) {
+                        if (window.CRM) window.CRM.showToast(error.message, "error");
+                        await loadStaff();
+                    }
+                });
+                roleCell.appendChild(roleSelect);
+            } else {
+                roleCell.textContent = (member.role || "").replaceAll("_", " ");
+            }
+            row.appendChild(roleCell);
+
             row.appendChild(createCell(member.designation));
             row.appendChild(createCell(member.email));
             row.appendChild(createCell(member.phone));
@@ -250,9 +279,11 @@ document.addEventListener("DOMContentLoaded", () => {
                     deleteButton.className = "delete-staff-btn";
 
                     deleteButton.addEventListener("click", async () => {
-                        const confirmed = window.confirm(
-                            `Delete ${member.name}? This action cannot be undone.`
-                        );
+                        const confirmed = await window.CRM.confirmDialog({
+                            title: "Delete Staff Member",
+                            message: `Delete ${member.name}? This action cannot be undone.`,
+                            confirmText: "Delete"
+                        });
 
                         if (!confirmed) return;
 
@@ -351,6 +382,8 @@ document.addEventListener("DOMContentLoaded", () => {
             "Add Staff Member";
         document.getElementById("password-field").hidden = false;
         document.getElementById("staff-password").required = true;
+        const roleField = document.getElementById("role-field");
+        if (roleField) roleField.hidden = false;
         saveButton.textContent = "Save Staff Member";
         formMessage.textContent = "";
     }
@@ -413,6 +446,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
         document.getElementById("password-field").hidden = true;
         document.getElementById("staff-password").required = false;
+        const roleField = document.getElementById("role-field");
+        if (roleField) roleField.hidden = true;
 
         document.getElementById("compensation-label").textContent =
             member.employmentType === "freelance"
@@ -461,8 +496,8 @@ document.addEventListener("DOMContentLoaded", () => {
             return;
         }
 
-        if (!Number.isFinite(amount) || amount < 0) {
-            formMessage.textContent = "Enter a valid compensation amount.";
+        if (!Number.isFinite(amount) || amount <= 0) {
+            formMessage.textContent = "Enter a compensation amount greater than 0.";
             return;
         }
 
@@ -492,8 +527,8 @@ document.addEventListener("DOMContentLoaded", () => {
             payload.password =
                 document.getElementById("staff-password").value;
 
-            // The existing POST route expects a role.
-            payload.role = "team_member";
+            const roleInput = document.getElementById("staff-role");
+            payload.role = roleInput ? roleInput.value : "team_member";
 
             if (!payload.password) {
                 formMessage.textContent = "Enter a password for the new account.";
@@ -530,6 +565,132 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     });
 
+    // Tabs & Client Portal Users
+    const teamTabs = document.querySelectorAll(".team-tab");
+    const staffPanel = document.getElementById("staff-tab-panel");
+    const clientsPanel = document.getElementById("clients-tab-panel");
+    const cuModal = document.getElementById("client-user-modal");
+    const cuForm = document.getElementById("client-user-form");
+    const cuTableBody = document.getElementById("client-users-table-body");
+    const cuAddBtn = document.getElementById("add-client-user-btn");
+    const cuMessage = document.getElementById("client-users-message");
+
+    if (cuAddBtn && !isAdmin) cuAddBtn.hidden = true;
+
+    teamTabs.forEach(tab => {
+        tab.addEventListener("click", () => {
+            const target = tab.dataset.tab;
+            teamTabs.forEach(t => t.classList.toggle("active", t === tab));
+            staffPanel.hidden = target !== "staff";
+            clientsPanel.hidden = target !== "clients";
+            if (target === "clients") {
+                loadClientUsers();
+            }
+        });
+    });
+
+    async function loadClientUsers() {
+        try {
+            const data = await apiRequest("/users/clients");
+            cuTableBody.replaceChildren();
+            if (!data.length) {
+                const row = document.createElement("tr");
+                const cell = createCell("No client portal accounts yet.");
+                cell.colSpan = 5;
+                row.appendChild(cell);
+                cuTableBody.appendChild(row);
+                return;
+            }
+            data.forEach(u => {
+                const row = document.createElement("tr");
+                row.appendChild(createCell(u.name));
+                row.appendChild(createCell(u.email));
+                row.appendChild(createCell(u.clientCompany ? `${u.clientName} — ${u.clientCompany}` : u.clientName));
+                row.appendChild(createCell(u.createdAt ? new Date(u.createdAt).toLocaleDateString("en-IN") : "—"));
+                const actions = document.createElement("td");
+                if (isAdmin) {
+                    const delBtn = document.createElement("button");
+                    delBtn.type = "button";
+                    delBtn.textContent = "Delete";
+                    delBtn.className = "delete-staff-btn";
+                    delBtn.addEventListener("click", async () => {
+                        const ok = await window.CRM.confirmDialog({
+                            title: "Delete Client Login",
+                            message: `Delete client portal login for ${u.name}?`,
+                            confirmText: "Delete"
+                        });
+                        if (!ok) return;
+                        try {
+                            await apiRequest(`/users/${encodeURIComponent(u._id)}`, { method: "DELETE" });
+                            cuMessage.textContent = "Client login deleted.";
+                            await loadClientUsers();
+                        } catch (error) {
+                            cuMessage.textContent = error.message;
+                        }
+                    });
+                    actions.appendChild(delBtn);
+                } else {
+                    actions.textContent = "—";
+                }
+                row.appendChild(actions);
+                cuTableBody.appendChild(row);
+            });
+        } catch (error) {
+            cuMessage.textContent = error.message;
+        }
+    }
+
+    async function openClientUserModal() {
+        const select = document.getElementById("cu-client");
+        try {
+            const res = await apiRequest("/client?limit=50");
+            const clients = res.data || [];
+            select.innerHTML = '<option value="">Select client...</option>';
+            clients.forEach(c => {
+                const opt = document.createElement("option");
+                opt.value = c._id;
+                opt.textContent = `${c.name} — ${c.company}`;
+                select.appendChild(opt);
+            });
+        } catch (error) {
+            document.getElementById("client-user-form-message").textContent = error.message;
+        }
+        cuModal.classList.remove("hidden");
+    }
+
+    function closeClientUserModal() {
+        cuModal.classList.add("hidden");
+        cuForm.reset();
+        document.getElementById("client-user-form-message").textContent = "";
+    }
+
+    cuAddBtn?.addEventListener("click", openClientUserModal);
+    document.getElementById("close-client-user-modal")?.addEventListener("click", closeClientUserModal);
+    document.getElementById("cancel-client-user-form")?.addEventListener("click", closeClientUserModal);
+
+    cuForm?.addEventListener("submit", async event => {
+        event.preventDefault();
+        const formMsg = document.getElementById("client-user-form-message");
+        formMsg.textContent = "";
+        try {
+            await apiRequest("/users/client", {
+                method: "POST",
+                body: JSON.stringify({
+                    clientId: document.getElementById("cu-client").value,
+                    name: document.getElementById("cu-name").value.trim(),
+                    email: document.getElementById("cu-email").value.trim(),
+                    password: document.getElementById("cu-password").value
+                })
+            });
+            closeClientUserModal();
+            if (window.CRM) window.CRM.showToast("Client portal login created.", "success");
+            await loadClientUsers();
+        } catch (error) {
+            formMsg.textContent = error.message;
+        }
+    });
+
     // Initial load
+    if (window.CRM) window.CRM.renderSidebar(role, "team");
     loadStaff();
 });

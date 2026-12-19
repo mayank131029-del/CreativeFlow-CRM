@@ -1,18 +1,24 @@
+function escapeRegex(value) {
+    return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
 function getClientQuery(search, company) {
 
     let query = {};
 
-    if (search) {
+    if (typeof search === "string" && search.trim()) {
+        const safeSearch = escapeRegex(search.trim());
         query.$or = [
-            { name: { $regex: search, $options: "i" } },
-            { company: { $regex: search, $options: "i" } },
-            { email: { $regex: search, $options: "i" } }
+            { name: { $regex: safeSearch, $options: "i" } },
+            { company: { $regex: safeSearch, $options: "i" } },
+            { email: { $regex: safeSearch, $options: "i" } }
         ];
     }
 
-    if (company) {
+    if (typeof company === "string" && company.trim()) {
+        const safeCompany = escapeRegex(company.trim());
         query.company = {
-            $regex: company,
+            $regex: safeCompany,
             $options: "i"
         };
     }
@@ -20,4 +26,4 @@ function getClientQuery(search, company) {
     return query;
 }
 
-module.exports = getClientQuery
+module.exports = getClientQuery;

@@ -1,6 +1,4 @@
 
-const token = sessionStorage.getItem("crmToken");
-
 const projectsTableBody = document.getElementById("projects-table-body");
 const searchInput = document.getElementById("project-search");
 let currentRole = "";
@@ -9,17 +7,19 @@ let clientsById = new Map();
 
 let allProjects = [];
 
-document.getElementById("logout-btn").addEventListener("click", () => {
+document.getElementById("logout-btn").addEventListener("click", async () => {
+    try {
+        await fetch("/logout", { method: "POST" });
+    } catch {}
     sessionStorage.removeItem("crmToken");
-    window.location.href = "/";
+    sessionStorage.removeItem("crmRole");
+    window.location.replace("/");
 });
 
 async function loadProjects() {
     try {
         const response = await fetch("/projects", {
-            headers: {
-                Authorization: `Bearer ${token}`
-            }
+            credentials: "same-origin"
         });
 
         if (!response.ok) {
@@ -62,17 +62,22 @@ function renderProjects(projects) {
         const canDelete = currentRole === "admin";
 
         row.innerHTML = `
-                    <td>${escapeHTML(project.name || "Untitled")}</td>
+                    <td>
+                        <a href="/project-details.html?id=${encodeURIComponent(String(project._id))}" class="table-link">
+                            ${escapeHTML(project.name || "Untitled")}
+                        </a>
+                    </td>
                    <td>
     ${escapeHTML(project.clientName || "Unknown client")}
     <small class="project-client-company">
         ${escapeHTML(project.clientCompany || "Unknown company")}
     </small>
 </td>
-                    <td>${escapeHTML(project.status || "—")}</td>
+                    <td><span class="status-pill pill-${escapeHTML(String(project.status || "planning").toLowerCase().replace(/_/g, "-"))}">${escapeHTML(String(project.status || "—").replace(/_/g, " "))}</span></td>
                     <td>${formatDate(project.startDate)}</td>
                     <td>${formatDate(project.deadline)}</td>
                     <td class="project-actions">
+                        <a href="/project-details.html?id=${encodeURIComponent(String(project._id))}" class="open-project-btn">Open</a>
                         ${canEdit
                 ? `<button class="edit-project-btn" data-id="${escapeHTML(String(project._id))}">Edit</button>`
                 : ""
@@ -82,7 +87,7 @@ function renderProjects(projects) {
                 : ""
             }
                         ${["admin", "manager"].includes(currentRole)
-                ? `<button class="assign-project-btn"data-id="${escapeHTML(String(project._id))}">Assign Team</button>`
+                ? `<button class="assign-project-btn" data-id="${escapeHTML(String(project._id))}">Assign Team</button>`
                 : ""
             }
                     </td>
@@ -104,7 +109,7 @@ function formatDate(date) {
 }
 
 function escapeHTML(value) {
-    return value.replace(/[&<>"']/g, character => ({
+    return String(value ?? "").replace(/[&<>"']/g, character => ({
         "&": "&amp;",
         "<": "&lt;",
         ">": "&gt;",
@@ -113,16 +118,21 @@ function escapeHTML(value) {
     })[character]);
 }
 
-searchInput.addEventListener("input", () => {
+function filterAndRenderProjects() {
     const query = searchInput.value.trim().toLowerCase();
 
     const filteredProjects = allProjects.filter(project =>
         (project.name || "").toLowerCase().includes(query) ||
-        (project.status || "").toLowerCase().includes(query)
+        (project.status || "").toLowerCase().includes(query) ||
+        (project.clientName || "").toLowerCase().includes(query) ||
+        (project.clientCompany || "").toLowerCase().includes(query)
     );
 
     renderProjects(filteredProjects);
-});
+}
+
+searchInput.addEventListener("input", filterAndRenderProjects);
+document.getElementById("search-btn")?.addEventListener("click", filterAndRenderProjects);
 
 
 
@@ -150,9 +160,11 @@ projectsTableBody.addEventListener("click", async (event) => {
         return;
     }
 
-    const confirmed = confirm(
-        `Are you sure you want to delete "${project.name}"? This action cannot be undone.`
-    );
+    const confirmed = await window.CRM.confirmDialog({
+        title: "Delete Project",
+        message: `Are you sure you want to delete "${project.name}"? This action cannot be undone.`,
+        confirmText: "Delete Project"
+    });
 
     if (!confirmed) return;
 
@@ -161,26 +173,24 @@ projectsTableBody.addEventListener("click", async (event) => {
             `/projects/${encodeURIComponent(projectId)}`,
             {
                 method: "DELETE",
-                headers: {
-                    Authorization: `Bearer ${token}`
-                }
+                credentials: "same-origin"
             }
         );
 
         const result = await response.json();
 
         if (!response.ok) {
-            alert(result.message || "Could not delete project.");
+            window.CRM.showToast(result.message || "Could not delete project.", "error");
             return;
         }
 
-        alert("Project deleted successfully.");
+        window.CRM.showToast("Project deleted successfully.", "success");
 
         await loadProjects();
 
     } catch (error) {
         console.error("Error deleting project:", error);
-        alert("Server error while deleting the project.");
+        window.CRM.showToast("Server error while deleting the project.", "error");
     }
 });
 
@@ -238,7 +248,12 @@ projectsTableBody.addEventListener("click", (event) => {
 
 
 addProjectBtn.addEventListener("click", () => {
+    editingProjectId = null;
     projectForm.reset();
+    document.getElementById("project-form-title").textContent =
+        "Create New Project";
+    projectForm.querySelector('[type="submit"]').textContent =
+        "Save Project";
     projectFormContainer.hidden = false;
 });
 
@@ -279,9 +294,9 @@ projectForm.addEventListener("submit", async (event) => {
                 : "/projects",
             {
                 method: isEditing ? "PATCH" : "POST",
+                credentials: "same-origin",
                 headers: {
-                    "Content-Type": "application/json",
-                    Authorization: `Bearer ${token}`
+                    "Content-Type": "application/json"
                 },
                 body: JSON.stringify(projectData)
             }
@@ -294,9 +309,9 @@ projectForm.addEventListener("submit", async (event) => {
             return;
         }
 
-        alert(isEditing
-            ? "Project updated successfully."
-            : "Project created successfully."
+        window.CRM.showToast(
+            isEditing ? "Project updated successfully." : "Project created successfully.",
+            "success"
         );
 
         editingProjectId = null;
@@ -340,9 +355,7 @@ async function loadClientOptions() {
             const response = await fetch(
                 `/client?page=${page}&limit=10`,
                 {
-                    headers: {
-                        Authorization: `Bearer ${token}`
-                    }
+                    credentials: "same-origin"
                 }
             );
 
@@ -406,9 +419,7 @@ async function setupProjectPermissions() {
 
     try {
         const response = await fetch("/dashboard", {
-            headers: {
-                Authorization: `Bearer ${token}`
-            }
+            credentials: "same-origin"
         });
 
         if (!response.ok) {
@@ -461,15 +472,21 @@ async function setupProjectPermissions() {
 
 
 function setupRoleBasedSidebar() {
+    if (window.CRM) {
+        window.CRM.renderSidebar(currentRole, "projects");
+        return;
+    }
     const dashboardLink = document.getElementById("sidebar-dashboard");
-    const taskLink = document.getElementById("sidebar-tasks")
+    const taskLink = document.getElementById("sidebar-tasks");
     const clientsLink = document.getElementById("sidebar-clients");
     const businessLabel = document.getElementById("sidebar-business-label");
     const invoicesLink = document.getElementById("sidebar-invoices");
     const teamLink = document.getElementById("sidebar-team");
+    const profileLink = document.getElementById("sidebar-profile");
 
     const isTeamMember = currentRole === "team_member";
     const isClient = currentRole === "client";
+    const isAdmin = currentRole === "admin";
 
     // Redirect each role to its own dashboard.
     if (currentRole === "team_member") {
@@ -483,12 +500,15 @@ function setupRoleBasedSidebar() {
         dashboardLink.href = "/dashboard.html";
     }
 
-    // Remove admin-only navigation for team members and clients.
-    taskLink.hidden = isClient
+    // Apply consistent role-based visibility
+    taskLink.hidden = isClient;
     clientsLink.hidden = isTeamMember || isClient;
-    businessLabel.hidden = isTeamMember || isClient;
-    invoicesLink.hidden = isTeamMember || isClient;
+    businessLabel.hidden = isTeamMember;
+    invoicesLink.hidden = isTeamMember;
     teamLink.hidden = isTeamMember || isClient;
+    if (profileLink) {
+        profileLink.hidden = !isAdmin;
+    }
 
     // Give shared navigation role-appropriate labels.
     if (isTeamMember || isClient) {
@@ -513,10 +533,8 @@ const cancelAssignBtn = document.getElementById("cancel-assign-btn");
 let assigningProjectId = null;
 
 async function loadTeamMembers() {
-    const response = await fetch("/users", {
-        headers: {
-            Authorization: `Bearer ${token}`
-        }
+    const response = await fetch("/users/team", {
+        credentials: "same-origin"
     });
 
     if (!response.ok) {
@@ -591,9 +609,9 @@ assignTeamForm.addEventListener("submit", async event => {
             `/projects/${encodeURIComponent(assigningProjectId)}/assign`,
             {
                 method: "PATCH",
+                credentials: "same-origin",
                 headers: {
-                    "Content-Type": "application/json",
-                    Authorization: `Bearer ${token}`
+                    "Content-Type": "application/json"
                 },
                 body: JSON.stringify({ assignedUsers })
             }
@@ -606,7 +624,7 @@ assignTeamForm.addEventListener("submit", async event => {
             return;
         }
 
-        alert("Team assignment saved.");
+        window.CRM.showToast("Team assignment saved.", "success");
         assigningProjectId = null;
         assignTeamForm.reset();
         assignTeamContainer.hidden = true;
@@ -626,8 +644,4 @@ async function initializeProjectsPage() {
     await loadProjects();
 }
 
-if (!token) {
-    window.location.href = "/";
-} else {
-    initializeProjectsPage();
-}
+initializeProjectsPage();

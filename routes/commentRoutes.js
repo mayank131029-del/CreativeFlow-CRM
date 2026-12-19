@@ -13,7 +13,10 @@ function createcommentroute(checkAuth, checkrole, users, projects, comments ) {
             } = req.body;
 
             // Validate required fields
-            if (!projectId || !message) {
+            if (
+                typeof projectId !== "string" || !projectId.trim() ||
+                typeof message !== "string" || !message.trim()
+            ) {
                 return res.status(400).json({
                     message: "projectId and message are required"
                 });
@@ -57,7 +60,7 @@ function createcommentroute(checkAuth, checkrole, users, projects, comments ) {
 
             } else if (user.role === "team_member") {
 
-                const isAssigned = project.assignedUsers.some(
+                const isAssigned = (project.assignedUsers || []).some(
                     id => id.equals(user._id)
                 );
 
@@ -69,7 +72,7 @@ function createcommentroute(checkAuth, checkrole, users, projects, comments ) {
 
             } else if (user.role === "client") {
 
-                if (!project.clientId.equals(user.clientId)) {
+                if (!user.clientId || !project.clientId || !project.clientId.equals(user.clientId)) {
                     return res.status(403).json({
                         message: "You do not have access to this project"
                     });
@@ -87,7 +90,7 @@ function createcommentroute(checkAuth, checkrole, users, projects, comments ) {
             const newComment = {
                 projectId: projectObjectId,
                 userId: user._id,
-                message: message,
+                message: message.trim(),
                 createdAt: new Date()
             };
 
@@ -162,7 +165,7 @@ function createcommentroute(checkAuth, checkrole, users, projects, comments ) {
 
             } else if (user.role === "team_member") {
 
-                const isAssigned = project.assignedUsers.some(
+                const isAssigned = (project.assignedUsers || []).some(
                     id => id.equals(user._id)
                 );
 
@@ -174,7 +177,7 @@ function createcommentroute(checkAuth, checkrole, users, projects, comments ) {
 
             } else if (user.role === "client") {
 
-                if (!project.clientId.equals(user.clientId)) {
+                if (!user.clientId || !project.clientId || !project.clientId.equals(user.clientId)) {
                     return res.status(403).json({
                         message: "You do not have access to this project"
                     });
@@ -195,7 +198,23 @@ function createcommentroute(checkAuth, checkrole, users, projects, comments ) {
                 createdAt: 1
             }).toArray();
 
-            res.json(data);
+            const authorIds = [
+                ...new Map(
+                    data.filter(c => c.userId).map(c => [String(c.userId), c.userId])
+                ).values()
+            ];
+            const authors = authorIds.length
+                ? await users.find({ _id: { $in: authorIds } }, { projection: { name: 1, role: 1 } }).toArray()
+                : [];
+            const authorMap = new Map(authors.map(u => [String(u._id), u]));
+
+            const enriched = data.map(c => ({
+                ...c,
+                authorName: authorMap.get(String(c.userId))?.name || "Unknown user",
+                authorRole: authorMap.get(String(c.userId))?.role || ""
+            }));
+
+            res.json(enriched);
 
         } catch (error) {
 
@@ -259,7 +278,7 @@ function createcommentroute(checkAuth, checkrole, users, projects, comments ) {
 
             const { message } = req.body;
 
-            if (message === undefined || message.trim() === "") {
+            if (typeof message !== "string" || message.trim() === "") {
                 return res.status(400).json({
                     message: "Message is required"
                 });
@@ -270,7 +289,7 @@ function createcommentroute(checkAuth, checkrole, users, projects, comments ) {
                 { _id: commentId },
                 {
                     $set: {
-                        message: message
+                        message: message.trim()
                     }
                 },
                 {

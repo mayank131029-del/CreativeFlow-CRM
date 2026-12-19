@@ -34,7 +34,7 @@
                 </a>
 
                 <a href="/projects.html" class="nav-item">
-                    <img class="nav-icon" src="../assets/projects.png" alt="">
+                    <img class="nav-icon" src="../assets/project.png" alt="">
                     <span>Projects</span>
                 </a>
                 <a href="/tasks.html" class="nav-item">
@@ -51,7 +51,7 @@
                     <span>Invoices & Payments</span>
                 </a>
 
-                <a href="/team&users.html" class="nav-item">
+                <a href="/user-team.html" class="nav-item">
                     <img class="nav-icon" src="../assets/team.png" alt="">
                     <span>Team & Users</span>
                 </a>
@@ -70,7 +70,7 @@
                 <span>Profile</span>
 
                 <div class="topbar-actions">
-                    <button onclick="window.location.href='notifications.html';" id="notification-bell" class="notification-bell" type="button" aria-label="Notifications"
+                    <button id="notification-bell" class="notification-bell" type="button" aria-label="Notifications"
                         title="Notifications">
                         <img class="nav-icon" src="../assets/notification.png" alt="">
                         <span id="notification-badge" class="notification-badge" hidden>
@@ -84,9 +84,15 @@
 
             <section class="page-heading">
                 <h1>Agency Setup</h1>
-                <p>Manage your agency profile, branding, and billing details.</p>
+                <p>Manage your agency profile, branding, billing details, and security audit log.</p>
             </section>
 
+            <div class="workspace-tabs" role="tablist">
+                <button type="button" class="ws-tab active" data-settings-tab="profile">Agency Profile</button>
+                <button type="button" class="ws-tab" data-settings-tab="audit">Audit Log</button>
+            </div>
+
+            <div id="settings-profile-panel">
             <section class="agency-card">
 
                 <!-- Saved profile view: hidden until setup is complete -->
@@ -231,6 +237,41 @@
                 </div>
 
             </section>
+            </div>
+
+            <div id="settings-audit-panel" hidden>
+                <section class="agency-card">
+                    <div class="card-row-header">
+                        <h3>Security & Activity Audit Log</h3>
+                        <select id="audit-entity-filter" class="inline-status-select" aria-label="Filter by entity">
+                            <option value="">All Actions</option>
+                            <option value="user">Users & Roles</option>
+                            <option value="client">Clients</option>
+                            <option value="project">Projects</option>
+                            <option value="file">Files</option>
+                            <option value="invoice">Invoices</option>
+                            <option value="payment">Client Payments</option>
+                            <option value="staff_payment">Staff Payments</option>
+                            <option value="agency_settings">Agency Settings</option>
+                        </select>
+                    </div>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>When</th>
+                                    <th>Actor</th>
+                                    <th>Action</th>
+                                    <th>Summary</th>
+                                </tr>
+                            </thead>
+                            <tbody id="audit-log-body">
+                                <tr><td colspan="4" class="muted-text">Open this tab to load recent activity.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
 
 
 
@@ -238,7 +279,9 @@
         </main>
     </div>
 
+    <script src="/layout.js"></script>
     <script src="/agency-settings.js"></script>
+    <script src="/notification-badge.js"></script>
 </body>
 
 </html>

@@ -1,18 +1,16 @@
 
-const token = sessionStorage.getItem("crmToken");
-
 const message = document.getElementById("dashboard-message");
 const logoutButton = document.getElementById("logout-btn");
 const sidebarNav = document.querySelector(".sidebar-nav");
 
-if (!token) {
-    window.location.replace("/");
-} else {
-    loadDashboard();
-}
+loadDashboard();
 
-logoutButton.addEventListener("click", () => {
+logoutButton.addEventListener("click", async () => {
+    try {
+        await fetch("/logout", { method: "POST", credentials: "same-origin" });
+    } catch {}
     sessionStorage.removeItem("crmToken");
+    sessionStorage.removeItem("crmRole");
     window.location.replace("/");
 });
 
@@ -21,9 +19,7 @@ async function loadDashboard() {
 
     try {
         const response = await fetch("/dashboard", {
-            headers: {
-                Authorization: `Bearer ${token}`
-            }
+            credentials: "same-origin"
         });
 
         if (response.status === 401) {
@@ -93,6 +89,10 @@ function renderDashboard(data) {
     document.getElementById("pending-revision-count").textContent =
         data.pendingRevisions ?? 0;
 
+    if (window.CRM) {
+        window.CRM.renderSidebar("manager", "dashboard");
+    }
+
     renderRecentProjects(data.recentProjects || []);
     renderUpcomingTasks(data.upcomingTasks || []);
 }
@@ -114,7 +114,11 @@ function renderRecentProjects(projects) {
         const name = document.createElement("h3");
         const status = document.createElement("p");
 
-        name.textContent = project.name || "Untitled project";
+        const link = document.createElement("a");
+        link.href = `/project-details.html?id=${encodeURIComponent(project._id)}`;
+        link.className = "table-link";
+        link.textContent = project.name || "Untitled project";
+        name.appendChild(link);
         status.textContent = `Status: ${project.status || "Unknown"}`;
 
         details.append(name, status);

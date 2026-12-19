@@ -1,11 +1,10 @@
 const jwt = require("jsonwebtoken");
-const JWT_SECRET = process.env.JWT_SECRET;
-
+const { ObjectId } = require("mongodb");
 
 function checkAuth(req, res, next) {
 
     try {
-
+        const JWT_SECRET = process.env.JWT_SECRET;
         const authHeader = req.headers.authorization;
 
         let token;
@@ -22,18 +21,23 @@ function checkAuth(req, res, next) {
             });
         }
 
-        const decoded = jwt.verify(token, JWT_SECRET)
-        req.user = decoded
-        next()
+        const decoded = jwt.verify(token, JWT_SECRET);
+
+        if (!decoded || !decoded.userId || !ObjectId.isValid(decoded.userId)) {
+            return res.status(401).json({
+                message: "Invalid Token"
+            });
+        }
+
+        req.user = decoded;
+        next();
 
     } catch (error) {
-        console.log(error)
         return res.status(401).json({
             message: "Invalid Token"
-        })
+        });
     }
 
 }
 
-
-module.exports = checkAuth
+module.exports = checkAuth;

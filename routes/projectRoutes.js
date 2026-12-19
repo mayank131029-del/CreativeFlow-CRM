@@ -17,7 +17,7 @@ const allowedStatuses = [
 
 
 
-function createprojectroute(checkAuth, checkrole, client, users, projects) {
+function createprojectroute(checkAuth, checkrole, client, users, projects, logAudit = () => {}) {
 
     const router = express.Router()
 
@@ -75,6 +75,71 @@ function createprojectroute(checkAuth, checkrole, client, users, projects) {
         }
     );
 
+    // GET single project details (enriched with client and assigned team names)
+    router.get("/:id", checkAuth, async (req, res) => {
+        try {
+            const { id } = req.params;
+
+            if (!ObjectId.isValid(id)) {
+                return res.status(400).json({ message: "Invalid project ID" });
+            }
+
+            const user = await users.findOne(
+                { _id: new ObjectId(req.user.userId) },
+                { projection: { password: 0 } }
+            );
+
+            if (!user) {
+                return res.status(404).json({ message: "User not found" });
+            }
+
+            const project = await projects.findOne({ _id: new ObjectId(id) });
+
+            if (!project) {
+                return res.status(404).json({ message: "Project not found" });
+            }
+
+            if (user.role === "team_member") {
+                const isAssigned = (project.assignedUsers || []).some(
+                    uid => uid.equals(user._id)
+                );
+                if (!isAssigned) {
+                    return res.status(403).json({ message: "You do not have access to this project" });
+                }
+            } else if (user.role === "client") {
+                if (!user.clientId || !project.clientId || !project.clientId.equals(user.clientId)) {
+                    return res.status(403).json({ message: "You do not have access to this project" });
+                }
+            } else if (user.role !== "admin" && user.role !== "manager") {
+                return res.status(403).json({ message: "Unauthorized" });
+            }
+
+            const clientDetails = project.clientId
+                ? await client.findOne({ _id: project.clientId })
+                : null;
+
+            const teamIds = project.assignedUsers || [];
+            const assignedUserDetails = teamIds.length
+                ? await users
+                    .find(
+                        { _id: { $in: teamIds } },
+                        { projection: { name: 1, designation: 1, role: 1 } }
+                    )
+                    .toArray()
+                : [];
+
+            return res.json({
+                ...project,
+                clientName: clientDetails?.name || "Unknown client",
+                clientCompany: clientDetails?.company || "Unknown company",
+                assignedUserDetails
+            });
+        } catch (error) {
+            console.error("GET /projects/:id error:", error);
+            return res.status(500).json({ message: "Failed to load project details" });
+        }
+    });
+
     router.get("/", checkAuth, async (req, res) => {
         try {
 
@@ -87,8 +152,6 @@ function createprojectroute(checkAuth, checkrole, client, users, projects) {
                     message: "User not found"
                 });
             }
-            console.log("Projects API role:", user.role);
-            console.log("Logged-in user ID:", user._id);
 
             let data;
 
@@ -202,9 +265,6 @@ function createprojectroute(checkAuth, checkrole, client, users, projects) {
                 updateData.description = description;
             }
 
-            if (status !== undefined) {
-                updateData.status = status;
-            }
             if (startDate !== undefined) {
                 updateData.startDate = startDate ? new Date(startDate) : null;
             }
@@ -305,6 +365,13 @@ function createprojectroute(checkAuth, checkrole, client, users, projects) {
                     message: "Project not found"
                 })
             }
+
+            logAudit(req, {
+                action: "project.deleted",
+                entityType: "project",
+                entityId: projectId,
+                summary: `Deleted project ${projectId}`
+            });
 
             res.json({
                 message: "Project  Deleted Successfully"
@@ -429,8 +496,11 @@ function createprojectroute(checkAuth, checkrole, client, users, projects) {
                 }
 
 
-                // 4. Convert user IDs to ObjectIds
-                const userIds = req.body.assignedUsers.map(
+                // 4. Deduplicate and convert user IDs to ObjectIds
+                const uniqueUserIdStrings = [
+                    ...new Set(req.body.assignedUsers.map(String))
+                ];
+                const userIds = uniqueUserIdStrings.map(
                     id => new ObjectId(id)
                 );
 
@@ -496,43 +566,23 @@ function createprojectroute(checkAuth, checkrole, client, users, projects) {
                 }
 
 
-                for (const user of newlyAssignedUsers) {
-                    if (!user.email) {
-                        console.log(`No email found for team member: ${user.name}`);
-                        continue;
-                    }
-
-                    try {
-                        await sendEmail({
-                            to: user.email,
-                            subject: `New Project Assigned: ${result.name}`,
-                            text: `
-            Hello ${user.name},
-
-            You have been assigned to a new project in CreativeFlow CRM.
-
-            Project: ${result.name}
-            Status: ${result.status}
-            Description: ${result.description || "No description provided"}
-            Deadline: ${result.deadline
-                                    ? new Date(result.deadline).toLocaleDateString("en-IN")
-                                    : "Not specified"
-                                }
-
-            Please log in to CreativeFlow CRM to view the project details.
-
-            CreativeFlow CRM
-                        `.trim()
-                        });
-
-                        console.log(`Project assignment email sent to ${user.email}`);
-                    } catch (emailError) {
-                        console.error(
-                            `Project email failed for ${user.email}:`,
-                            emailError.message
-                        );
-                    }
-                }
+                // Fire-and-forget notification emails so the API responds immediately
+                Promise.allSettled(
+                    newlyAssignedUsers
+                        .filter(user => Boolean(user.email))
+                        .map(user =>
+                            sendEmail({
+                                to: user.email,
+                                subject: `New Project Assigned: ${result.name}`,
+                                text: `Hello ${user.name},\n\nYou have been assigned to a new project in CreativeFlow CRM.\n\nProject: ${result.name}\nStatus: ${result.status}\nDescription: ${result.description || "No description provided"}\nDeadline: ${result.deadline ? new Date(result.deadline).toLocaleDateString("en-IN") : "Not specified"}\n\nPlease log in to CreativeFlow CRM to view the project details.\n\nCreativeFlow CRM`
+                            }).catch(emailError => {
+                                console.error(
+                                    `Project email failed for ${user.email}:`,
+                                    emailError.message
+                                );
+                            })
+                        )
+                );
 
 
                 res.json({

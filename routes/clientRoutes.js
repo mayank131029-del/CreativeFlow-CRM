@@ -7,7 +7,7 @@ const { ObjectId } = require("mongodb");
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-function createclientroutes(checkAuth, checkrole, clientcollection) {
+function createclientroutes(checkAuth, checkrole, clientcollection, logAudit = () => {}) {
     const router = express.Router()
 
 
@@ -38,9 +38,6 @@ function createclientroutes(checkAuth, checkrole, clientcollection) {
             const { pageNumber, limitNumber, skip } = pagination;
 
             const query = getClientQuery(search, company);
-
-            console.log("Collection inside GET:", typeof clientcollection);
-            console.log("countDocuments inside GET:", typeof clientcollection?.countDocuments);
 
             const totalClients = await clientcollection.countDocuments(query);
             const totalPages = Math.ceil(totalClients / limitNumber);
@@ -90,7 +87,7 @@ function createclientroutes(checkAuth, checkrole, clientcollection) {
                 })
 
             }
-            const email = req.body.email.trim();
+            const email = req.body.email.trim().toLowerCase();
             const name = req.body.name.trim()
             const company = req.body.company.trim()
 
@@ -113,7 +110,8 @@ function createclientroutes(checkAuth, checkrole, clientcollection) {
             const newclient = {
                 name,
                 company,
-                email
+                email,
+                createdAt: new Date()
             }
 
             const result = await clientcollection.insertOne(newclient)
@@ -176,7 +174,7 @@ function createclientroutes(checkAuth, checkrole, clientcollection) {
 
             const name = req.body.name.trim()
             const company = req.body.company.trim()
-            const email = req.body.email.trim()
+            const email = req.body.email.trim().toLowerCase()
 
             if (!emailPattern.test(email)) {
                 return res.status(400).json({
@@ -257,6 +255,13 @@ function createclientroutes(checkAuth, checkrole, clientcollection) {
                 })
             }
 
+
+            logAudit(req, {
+                action: "client.deleted",
+                entityType: "client",
+                entityId: clientid,
+                summary: `Deleted client ${clientid}`
+            });
 
             res.json({
                 message: "Client Deleted",

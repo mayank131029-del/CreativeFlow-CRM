@@ -1,5 +1,11 @@
-const express = require("express")
-const { ObjectId, ReturnDocument } = require('mongodb')
+const express = require("express");
+const { ObjectId } = require("mongodb");
+
+const allowedRevisionStatuses = [
+    "pending",
+    "in_progress",
+    "completed"
+];
 
 function createrevisionroute(checkrole, users, projects, checkAuth, approvals, revisions) {
     const router = express.Router()
@@ -204,8 +210,31 @@ function createrevisionroute(checkrole, users, projects, checkAuth, approvals, r
                     });
                 }
 
+                // Optional projectId filter
+                if (req.query.projectId) {
+                    if (!ObjectId.isValid(req.query.projectId)) {
+                        return res.status(400).json({ message: "Invalid projectId" });
+                    }
+                    data = data.filter(r => String(r.projectId) === req.query.projectId);
+                }
+
+                const requesterIds = [
+                    ...new Map(
+                        data.filter(r => r.requestedBy).map(r => [String(r.requestedBy), r.requestedBy])
+                    ).values()
+                ];
+                const requesters = requesterIds.length
+                    ? await users.find({ _id: { $in: requesterIds } }, { projection: { name: 1, role: 1 } }).toArray()
+                    : [];
+                const requesterMap = new Map(requesters.map(u => [String(u._id), u.name]));
+
+                const enriched = data.map(r => ({
+                    ...r,
+                    requestedByName: requesterMap.get(String(r.requestedBy)) || "Unknown"
+                }));
+
                 res.status(200).json({
-                    revisions: data
+                    revisions: enriched
                 });
 
             } catch (error) {

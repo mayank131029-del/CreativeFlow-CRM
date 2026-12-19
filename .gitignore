@@ -26,3 +26,6 @@ backup files/
 
 # Local email test script
 test-email.js
+
+# Uploaded media files
+public/uploads/

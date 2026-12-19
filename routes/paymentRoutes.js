@@ -2,7 +2,7 @@ const express = require('express')
 const { ObjectId } = require('mongodb')
 
 
-function createpaymentroute(checkrole, checkAuth, invoices, payments, users) {
+function createpaymentroute(checkrole, checkAuth, invoices, payments, users, logAudit = () => {}) {
     const router = express.Router()
 
     router.post(
@@ -42,6 +42,7 @@ function createpaymentroute(checkrole, checkAuth, invoices, payments, users) {
                 // Validate amount
                 if (
                     typeof amount !== "number" ||
+                    !Number.isFinite(amount) ||
                     amount <= 0
                 ) {
                     return res.status(400).json({
@@ -76,6 +77,18 @@ function createpaymentroute(checkrole, checkAuth, invoices, payments, users) {
                     });
                 }
 
+                if (invoice.status === "cancelled") {
+                    return res.status(400).json({
+                        message: "Cannot record payment for a cancelled invoice"
+                    });
+                }
+
+                if (invoice.status === "draft") {
+                    return res.status(400).json({
+                        message: "Send the invoice before recording payments"
+                    });
+                }
+
                 // Get already paid amount
                 const paymentData = await payments.aggregate([
                     {
@@ -93,14 +106,18 @@ function createpaymentroute(checkrole, checkAuth, invoices, payments, users) {
                     }
                 ]).toArray();
 
-                const totalPaid = paymentData.length > 0
-                    ? paymentData[0].totalPaid
-                    : 0;
+                const totalPaidPaise = Math.round(
+                    (paymentData.length > 0 ? paymentData[0].totalPaid : 0) * 100
+                );
+                const invoiceAmountPaise = Math.round(invoice.amount * 100);
+                const paymentAmountPaise = Math.round(amount * 100);
+                const remainingPaise = invoiceAmountPaise - totalPaidPaise;
 
-                const remainingAmount = invoice.amount - totalPaid;
+                const totalPaid = totalPaidPaise / 100;
+                const remainingAmount = remainingPaise / 100;
 
-                // Prevent overpayment
-                if (amount > remainingAmount) {
+                // Prevent overpayment (compare in integer paise to avoid floating-point errors)
+                if (paymentAmountPaise > remainingPaise) {
                     return res.status(400).json({
                         message: "Payment exceeds remaining invoice amount",
                         invoiceAmount: invoice.amount,
@@ -112,7 +129,7 @@ function createpaymentroute(checkrole, checkAuth, invoices, payments, users) {
                 const newPayment = {
                     invoiceId: invoice._id,
                     clientId: invoice.clientId,
-                    amount: amount,
+                    amount: paymentAmountPaise / 100,
                     paymentMethod: paymentMethod,
                     transactionId: transactionId || "",
                     paymentDate: paymentDate
@@ -124,10 +141,11 @@ function createpaymentroute(checkrole, checkAuth, invoices, payments, users) {
 
                 const result = await payments.insertOne(newPayment);
 
-                const newTotalPaid = totalPaid + amount;
+                const newTotalPaidPaise = totalPaidPaise + paymentAmountPaise;
+                const newTotalPaid = newTotalPaidPaise / 100;
 
                 // Automatically mark invoice as paid
-                if (newTotalPaid === invoice.amount) {
+                if (newTotalPaidPaise >= invoiceAmountPaise) {
 
                     await invoices.updateOne(
                         {
@@ -141,6 +159,13 @@ function createpaymentroute(checkrole, checkAuth, invoices, payments, users) {
                     );
                 }
 
+                logAudit(req, {
+                    action: "payment.recorded",
+                    entityType: "payment",
+                    entityId: result.insertedId,
+                    summary: `Recorded payment of ₹${newPayment.amount} for ${invoice.invoiceNumber}`
+                });
+
                 return res.status(201).json({
                     message: "Payment recorded successfully",
                     payment: {
@@ -149,7 +174,7 @@ function createpaymentroute(checkrole, checkAuth, invoices, payments, users) {
                     },
                     invoiceAmount: invoice.amount,
                     totalPaid: newTotalPaid,
-                    remainingAmount: invoice.amount - newTotalPaid
+                    remainingAmount: (invoiceAmountPaise - newTotalPaidPaise) / 100
                 });
 
             } catch (error) {
@@ -375,20 +400,18 @@ function createpaymentroute(checkrole, checkAuth, invoices, payments, users) {
                         }
                     ]).toArray();
 
-                    const totalPaid = paymentData.length > 0
-                        ? paymentData[0].totalPaid
-                        : 0;
+                    const totalPaidPaise = Math.round(
+                        (paymentData.length > 0 ? paymentData[0].totalPaid : 0) * 100
+                    );
+                    const invoiceAmountPaise = Math.round(invoice.amount * 100);
 
                     let newStatus = invoice.status;
 
-                    if (totalPaid === 0) {
-                        newStatus = "sent";
-                    }
-                    else if (totalPaid < invoice.amount) {
-                        newStatus = "sent";
-                    }
-                    else if (totalPaid === invoice.amount) {
+                    if (totalPaidPaise >= invoiceAmountPaise) {
                         newStatus = "paid";
+                    } else if (invoice.status === "paid") {
+                        const isOverdue = invoice.dueDate && new Date(invoice.dueDate) < new Date();
+                        newStatus = isOverdue ? "overdue" : "sent";
                     }
 
                     await invoices.updateOne(
@@ -402,6 +425,13 @@ function createpaymentroute(checkrole, checkAuth, invoices, payments, users) {
                         }
                     );
                 }
+
+                logAudit(req, {
+                    action: "payment.deleted",
+                    entityType: "payment",
+                    entityId: paymentObjectId,
+                    summary: `Deleted payment of ₹${payment.amount}`
+                });
 
                 return res.status(200).json({
                     message: "Payment deleted successfully"

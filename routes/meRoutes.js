@@ -1,45 +1,42 @@
 
-const express = require('express')
-const { ObjectId } = require('mongodb')
-const checkAuth = require('../middlewares/checkAuth')
-
+const express = require("express");
+const { ObjectId } = require("mongodb");
 
 function createmeroute(users, checkAuth) {
-    const router = express.Router()
+    const router = express.Router();
 
     router.get("/", checkAuth, async (req, res) => {
-
         try {
+            if (!ObjectId.isValid(req.user.userId)) {
+                return res.status(401).json({
+                    message: "Invalid Token"
+                });
+            }
+
             const data = await users.findOne(
-                {
-                    _id: new ObjectId(req.user.userId)
-                },
-                {
-                    projection: {
-                        password: 0
-                    }
-                }
-            )
+                { _id: new ObjectId(req.user.userId) },
+                { projection: { password: 0 } }
+            );
+
             if (data === null) {
                 return res.status(404).json({
                     message: "User not found"
                 });
             }
-            res.json({
+
+            return res.json({
                 user: data
-            })
+            });
 
         } catch (error) {
-            console.log(error)
-            res.status(500).json({
-                message: "Something is wrong"
-            })
-
+            console.error("GET /me error:", error);
+            return res.status(500).json({
+                message: "Something went wrong"
+            });
         }
-    })
+    });
 
-
-    return router
+    return router;
 }
 
-module.exports = createmeroute
+module.exports = createmeroute;

@@ -1,38 +1,30 @@
-
 const notificationBadge = document.getElementById("notification-badge");
 const notificationBell = document.getElementById("notification-bell");
 
 async function updateNotificationBadge() {
-    const token = sessionStorage.getItem("crmToken");
-
-    if (!token || !notificationBadge) return;
+    if (!notificationBadge) return;
 
     try {
         const response = await fetch("/notifications", {
-            headers: {
-                Authorization: `Bearer ${token}`
-            }
+            credentials: "same-origin"
         });
 
         if (!response.ok) return;
 
         const data = await response.json();
+        const notifications = Array.isArray(data.notifications) ? data.notifications : [];
 
-        const unreadCount = data.notifications.filter(
+        const unreadCount = notifications.filter(
             notification => !notification.isRead
         ).length;
 
-        notificationBadge.textContent =
-            unreadCount > 99 ? "99+" : unreadCount;
-
+        notificationBadge.textContent = unreadCount > 99 ? "99+" : unreadCount;
         notificationBadge.hidden = unreadCount === 0;
-
     } catch (error) {
         console.error("Failed to update notification badge:", error);
     }
 }
 
-// Clicking the bell opens the notifications page
 if (notificationBell) {
     notificationBell.addEventListener("click", () => {
         window.location.href = "/notifications.html";
@@ -40,6 +32,4 @@ if (notificationBell) {
 }
 
 updateNotificationBadge();
-
-
 setInterval(updateNotificationBadge, 20000);

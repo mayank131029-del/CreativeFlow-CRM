@@ -2,7 +2,7 @@ const express = require('express')
 const { ObjectId } = require('mongodb')
 
 
-function createusersroute(checkAuth, client, checkrole, users, emailPattern, bcrypt) {
+function createusersroute(checkAuth, client, checkrole, users, emailPattern, bcrypt, logAudit = () => {}) {
     const router = express.Router()
     router.get("/", checkAuth, checkrole("admin"), async (req, res) => {
 
@@ -17,7 +17,6 @@ function createusersroute(checkAuth, client, checkrole, users, emailPattern, bcr
             ).toArray();
 
             res.json(data)
-            console.log(req.user)
 
         } catch (error) {
             console.log(error)
@@ -60,10 +59,51 @@ function createusersroute(checkAuth, client, checkrole, users, emailPattern, bcr
     );
 
 
+    router.get(
+        "/clients",
+        checkAuth,
+        checkrole("admin", "manager"),
+        async (req, res) => {
+            try {
+                const clientUsers = await users
+                    .find(
+                        { role: "client" },
+                        { projection: { password: 0 } }
+                    )
+                    .sort({ createdAt: -1 })
+                    .toArray();
+
+                const clientIds = [
+                    ...new Map(
+                        clientUsers
+                            .filter(u => u.clientId)
+                            .map(u => [String(u.clientId), u.clientId])
+                    ).values()
+                ];
+
+                const clientDocs = clientIds.length
+                    ? await client.find({ _id: { $in: clientIds } }).toArray()
+                    : [];
+                const clientMap = new Map(clientDocs.map(c => [String(c._id), c]));
+
+                const enriched = clientUsers.map(u => ({
+                    ...u,
+                    clientName: clientMap.get(String(u.clientId))?.name || "Unlinked",
+                    clientCompany: clientMap.get(String(u.clientId))?.company || ""
+                }));
+
+                return res.json(enriched);
+            } catch (error) {
+                console.error("GET /users/clients error:", error);
+                return res.status(500).json({ message: "Something went wrong" });
+            }
+        }
+    );
+
     router.patch("/:id/role", checkAuth, checkrole("admin"), async (req, res) => {
         try {
             const id = req.params.id
-            const role = req.body.role
+            const { role, clientId } = req.body
 
             const allowedRoles = ["admin", "manager", "team_member", "client"]
             const isallowedRole = allowedRoles.includes(role)
@@ -82,13 +122,23 @@ function createusersroute(checkAuth, client, checkrole, users, emailPattern, bcr
             }
 
             const userId = new ObjectId(id)
+            const updateFields = { role: role }
+
+            if (role === "client" && clientId !== undefined) {
+                if (!ObjectId.isValid(clientId)) {
+                    return res.status(400).json({ message: "Invalid client ID" })
+                }
+                const clientDoc = await client.findOne({ _id: new ObjectId(clientId) })
+                if (!clientDoc) {
+                    return res.status(404).json({ message: "Client not found" })
+                }
+                updateFields.clientId = new ObjectId(clientId)
+            }
 
             const result = await users.findOneAndUpdate(
                 { _id: userId },
                 {
-                    $set: {
-                        role: role
-                    }
+                    $set: updateFields
                 },
                 {
                     returnDocument: "after",
@@ -103,6 +153,13 @@ function createusersroute(checkAuth, client, checkrole, users, emailPattern, bcr
                 })
 
             }
+            logAudit(req, {
+                action: "user.role_updated",
+                entityType: "user",
+                entityId: userId,
+                summary: `Changed role of ${result.email} to ${role}`
+            });
+
             res.json({
                 message: "Role Updated",
                 user: result
@@ -381,15 +438,17 @@ function createusersroute(checkAuth, client, checkrole, users, emailPattern, bcr
             }
 
             // Validate email
-            if (!emailPattern.test(email)) {
+            if (typeof email !== "string" || !emailPattern.test(email.trim())) {
                 return res.status(400).json({
                     message: "Please enter a valid email"
                 });
             }
 
+            const normalizedEmail = email.trim().toLowerCase();
+
             // Check duplicate email
             const existingUser = await users.findOne({
-                email: email
+                email: normalizedEmail
             });
 
             if (existingUser) {
@@ -464,7 +523,7 @@ function createusersroute(checkAuth, client, checkrole, users, emailPattern, bcr
 
             const newUser = {
                 name: name.trim(),
-                email: email.trim().toLowerCase(),
+                email: normalizedEmail,
                 password: hashedPassword,
                 role: role,
                 phone: phone ? phone.trim() : "",
@@ -510,7 +569,15 @@ function createusersroute(checkAuth, client, checkrole, users, emailPattern, bcr
             }
 
 
-            if (!emailPattern.test(email)) {
+            if (typeof name !== "string" || !name.trim() || typeof email !== "string" || typeof password !== "string" || password.length < 8) {
+                return res.status(400).json({
+                    message: "Valid name, email, and password (min 8 chars) are required"
+                })
+            }
+
+            const normalizedEmail = email.trim().toLowerCase();
+
+            if (!emailPattern.test(normalizedEmail)) {
                 return res.status(400).json({
                     message: "Please fill valid Email"
                 })
@@ -518,7 +585,7 @@ function createusersroute(checkAuth, client, checkrole, users, emailPattern, bcr
 
 
             const emailexist = await users.findOne({
-                email: email
+                email: normalizedEmail
             })
 
 
@@ -550,8 +617,8 @@ function createusersroute(checkAuth, client, checkrole, users, emailPattern, bcr
 
             const newclientuser = {
                 clientId: clientobjectId,
-                name: name,
-                email: email,
+                name: name.trim(),
+                email: normalizedEmail,
                 password: hashedpassword,
                 role: "client",
                 skills: [],
@@ -583,7 +650,6 @@ function createusersroute(checkAuth, client, checkrole, users, emailPattern, bcr
     router.delete("/:id", checkAuth, checkrole("admin", "manager"), async (req, res) => {
         try {
             const { id } = req.params;
-            const { ObjectId } = require("mongodb");
 
             if (!ObjectId.isValid(id)) {
                 return res.status(400).json({
@@ -627,6 +693,13 @@ function createusersroute(checkAuth, client, checkrole, users, emailPattern, bcr
                     message: "User not found."
                 });
             }
+
+            logAudit(req, {
+                action: "user.deleted",
+                entityType: "user",
+                entityId: id,
+                summary: `Deleted user ${targetUser.email} (${targetUser.role})`
+            });
 
             res.json({
                 message: "User deleted successfully."

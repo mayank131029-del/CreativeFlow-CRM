@@ -120,7 +120,7 @@ function createtaskroute(checkAuth, checkrole, client, projects, tasks, users, n
 
 
                 // Make sure team member belongs to project
-                const isAssignedToProject = project.assignedUsers.some(
+                const isAssignedToProject = (project.assignedUsers || []).some(
                     id => id.equals(assignedUser._id)
                 );
 
@@ -200,35 +200,14 @@ function createtaskroute(checkAuth, checkrole, client, projects, tasks, users, n
                 });
 
 
-                try {
-                    if (assignedUser.email) {
-                        await sendEmail({
-                            to: assignedUser.email,
-                            subject: `New Task Assigned: ${task.title}`,
-                            text: `
-                                Hello ${assignedUser.name},
-
-                                A new task has been assigned to you in CreativeFlow CRM.
-
-                                Task: ${task.title}
-                                Project: ${project.name || project.title || "Your project"}
-                                Priority: ${task.priority}                                                                                                                           
-                                Status: ${task.status}
-                                Deadline: ${task.deadline
-                                    ? new Date(task.deadline).toLocaleDateString("en-IN")
-                                    : "Not specified"
-                                }
-
-                                Please log in to CreativeFlow CRM to view the task details.
-
-                                CreativeFlow CRM
-                               `.trim()
-                        });
-
-                        console.log(`Task assignment email sent to ${assignedUser.email}`);
-                    }
-                } catch (emailError) {
-                    console.error("Task assignment email failed:", emailError.message);
+                if (assignedUser.email) {
+                    sendEmail({
+                        to: assignedUser.email,
+                        subject: `New Task Assigned: ${task.title}`,
+                        text: `Hello ${assignedUser.name},\n\nA new task has been assigned to you in CreativeFlow CRM.\n\nTask: ${task.title}\nProject: ${project.name || project.title || "Your project"}\nPriority: ${task.priority}\nStatus: ${task.status}\nDeadline: ${task.deadline ? new Date(task.deadline).toLocaleDateString("en-IN") : "Not specified"}\n\nPlease log in to CreativeFlow CRM to view the task details.\n\nCreativeFlow CRM`
+                    }).catch(emailError => {
+                        console.error("Task assignment email failed:", emailError.message);
+                    });
                 }
 
                 // =========================
@@ -263,6 +242,11 @@ function createtaskroute(checkAuth, checkrole, client, projects, tasks, users, n
             const userId = new ObjectId(req.user.userId);
             const user = await users.findOne({ _id: userId });
 
+            if (!user) {
+                return res.status(404).json({
+                    message: "User not found"
+                });
+            }
 
             let data;
 
@@ -463,7 +447,7 @@ function createtaskroute(checkAuth, checkrole, client, projects, tasks, users, n
             const updateData = {};
 
             if (title !== undefined) {
-                if (!title.trim()) {
+                if (typeof title !== "string" || !title.trim()) {
                     return res.status(400).json({
                         message: "Title cannot be empty"
                     });
@@ -701,7 +685,7 @@ function createtaskroute(checkAuth, checkrole, client, projects, tasks, users, n
                 // CHECK PROJECT ASSIGNMENT
                 // =========================
 
-                const isAssignedToProject = project.assignedUsers.some(
+                const isAssignedToProject = (project.assignedUsers || []).some(
                     userId => userId.equals(assignedUser._id)
                 );
 
